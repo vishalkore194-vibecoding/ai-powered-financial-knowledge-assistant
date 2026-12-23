@@ -1,5 +1,9 @@
-from app.routes.search import router as search_router
+
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from app.routes.search import router as search_router
 from app.routes.documents import router as documents_router
 
 app = FastAPI(
@@ -8,13 +12,12 @@ app = FastAPI(
     version="1.0.0"
 )
 
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
+
 
 @app.get("/")
 def home():
-    return {
-        "message": "Welcome to the Financial Knowledge Assistant!",
-        "status": "running"
-    }
+    return FileResponse("app/static/index.html")
 
 
 @app.get("/health")

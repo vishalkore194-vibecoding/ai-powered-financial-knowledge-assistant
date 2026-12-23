@@ -1,80 +1,276 @@
 
+import hashlib
 from io import BytesIO
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from pypdf import PdfReader
 
-from app.services.chunking import split_text
+from app.core.database import get_database_connection
+from app.services.chunking import split_pages
 from app.services.embeddings import generate_embeddings
-
+from app.services.vector_store import save_document_chunks
 
 router = APIRouter()
 
 MAX_FILE_SIZE = 10 * 1024 * 1024
 
 
+# ==========================================
+# CHECK WHETHER DOCUMENT NAME ALREADY EXISTS
+# ==========================================
+
+def document_exists(filename):
+    with get_database_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM document_chunks
+                    WHERE document_name = %s
+                )
+                """,
+                (filename,)
+            )
+
+            exists = cursor.fetchone()[0]
+
+    print(
+        f"DUPLICATE CHECK: filename={filename!r}, exists={exists}"
+    )
+
+    return exists
+
+
+# ==========================================
+# CHECK WHETHER FILE HASH ALREADY EXISTS
+# ==========================================
+
+def document_hash_exists(file_hash):
+    with get_database_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM document_chunks
+                    WHERE file_hash = %s
+                )
+                """,
+                (file_hash,)
+            )
+
+            exists = cursor.fetchone()[0]
+
+    print(
+        f"HASH CHECK: file_hash={file_hash}, exists={exists}"
+    )
+
+    return exists
+
+
+# ==========================================
+# PROCESS PDF
+# ==========================================
+
+def process_pdf(filename, content, file_hash):
+
+    reader = PdfReader(BytesIO(content))
+
+    if reader.is_encrypted:
+        raise ValueError("Encrypted PDFs are not supported.")
+
+    pages = [
+        page.extract_text(extraction_mode="layout") or ""
+        for page in reader.pages
+    ]
+
+    if not any(page.strip() for page in pages):
+        raise ValueError("No readable text found in PDF.")
+
+    chunks = split_pages(pages)
+
+    if not chunks:
+        raise ValueError("No usable text chunks found in PDF.")
+
+    chunk_texts = [
+        item["chunk_text"] for item in chunks
+    ]
+
+    page_numbers = [
+        item["page_number"] for item in chunks
+    ]
+
+    embeddings = generate_embeddings(chunk_texts)
+
+    saved_chunks = save_document_chunks(
+        filename,
+        chunk_texts,
+        embeddings,
+        page_numbers,
+        file_hash
+    )
+
+    return {
+        "filename": filename,
+        "pages": len(reader.pages),
+        "total_chunks": len(chunks),
+        "saved_chunks": saved_chunks,
+        "file_hash": file_hash,
+        "status": "success"
+    }
+
+
+# ==========================================
+# UPLOAD MULTIPLE PDF DOCUMENTS
+# ==========================================
+
 @router.post("/documents/upload")
-async def upload_document(file: UploadFile = File(...)):
+async def upload_documents(files: list[UploadFile] = File(...)):
 
-    if not file.filename or not file.filename.lower().endswith(".pdf"):
-        raise HTTPException(
-            status_code=400,
-            detail="Only PDF files are supported."
-        )
+    results = []
 
-    content = await file.read(MAX_FILE_SIZE + 1)
+    for file in files:
 
-    if len(content) > MAX_FILE_SIZE:
-        raise HTTPException(
-            status_code=413,
-            detail="File exceeds the 10 MB limit."
-        )
+        filename = file.filename or "Unknown file"
 
-    try:
-        reader = PdfReader(BytesIO(content))
+        try:
 
-        if reader.is_encrypted:
-            raise HTTPException(
-                status_code=400,
-                detail="Encrypted PDFs are not supported."
+            # Validate file extension
+            if not filename.lower().endswith(".pdf"):
+                raise ValueError("Only PDF files are supported.")
+
+            # Read file with size limit
+            content = await file.read(MAX_FILE_SIZE + 1)
+
+            if len(content) > MAX_FILE_SIZE:
+                raise ValueError("File exceeds the 10 MB limit.")
+
+            if not content:
+                raise ValueError("The uploaded file is empty.")
+
+            # Generate SHA-256 fingerprint
+            file_hash = hashlib.sha256(content).hexdigest()
+
+            # Check duplicate filename
+            if document_exists(filename):
+                raise ValueError(
+                    "A document with this filename already exists. "
+                    "Delete the existing document before uploading it again."
+                )
+
+            # Check duplicate file content
+            if document_hash_exists(file_hash):
+                raise ValueError(
+                    "This PDF has already been uploaded, "
+                    "even if its filename is different."
+                )
+
+            # Process and store PDF
+            result = process_pdf(
+                filename,
+                content,
+                file_hash
             )
 
-        extracted_text = "\n".join(
-            page.extract_text() or ""
-            for page in reader.pages
-        )
+            results.append(result)
 
-        if not extracted_text.strip():
-            raise HTTPException(
-                status_code=400,
-                detail="No readable text found in PDF."
+        except Exception as error:
+
+            print(
+                f"UPLOAD ERROR: filename={filename!r}, error={error}"
             )
 
-        # Step 1: Split extracted text into chunks
-        chunks = split_text(extracted_text)
+            results.append({
+                "filename": filename,
+                "status": "failed",
+                "error": str(error)
+            })
 
-        # Step 2: Generate AI embeddings for each chunk
-        embeddings = generate_embeddings(chunks)
+        finally:
 
-        # Step 3: Return processing information
-        return {
-            "filename": file.filename,
-            "pages": len(reader.pages),
-            "characters_extracted": len(extracted_text),
-            "total_chunks": len(chunks),
-            "total_embeddings": len(embeddings),
-            "embedding_dimensions": (
-                len(embeddings[0]) if embeddings else 0
-            ),
-            "chunks_preview": chunks[:3],
-            "status": "success"
-        }
+            await file.close()
 
-    except HTTPException:
-        raise
+    successful = sum(
+        1 for item in results
+        if item["status"] == "success"
+    )
 
-    except Exception:
+    return {
+        "total_files": len(files),
+        "successful": successful,
+        "failed": len(files) - successful,
+        "results": results
+    }
+
+
+# ==========================================
+# LIST ALL UPLOADED DOCUMENTS
+# ==========================================
+
+@router.get("/documents")
+def list_documents():
+
+    with get_database_connection() as connection:
+        with connection.cursor() as cursor:
+
+            cursor.execute(
+                """
+                SELECT
+                    document_name,
+                    COUNT(*) AS total_chunks,
+                    COUNT(DISTINCT page_number) AS pages_indexed,
+                    MAX(created_at) AS last_uploaded
+                FROM document_chunks
+                GROUP BY document_name
+                ORDER BY MAX(created_at) DESC
+                """
+            )
+
+            rows = cursor.fetchall()
+
+    return {
+        "total_documents": len(rows),
+        "documents": [
+            {
+                "filename": row[0],
+                "total_chunks": row[1],
+                "pages_indexed": row[2],
+                "last_uploaded": row[3]
+            }
+            for row in rows
+        ]
+    }
+
+
+# ==========================================
+# DELETE DOCUMENT
+# ==========================================
+
+@router.delete("/documents/{filename}")
+def delete_document(filename: str):
+
+    with get_database_connection() as connection:
+        with connection.cursor() as cursor:
+
+            cursor.execute(
+                """
+                DELETE FROM document_chunks
+                WHERE document_name = %s
+                """,
+                (filename,)
+            )
+
+            deleted_chunks = cursor.rowcount
+
+    if deleted_chunks == 0:
         raise HTTPException(
-            status_code=400,
-            detail="Unable to process this PDF."
+            status_code=404,
+            detail="Document not found."
         )
+
+    return {
+        "status": "success",
+        "message": f"{filename} deleted successfully.",
+        "deleted_chunks": deleted_chunks
+    }

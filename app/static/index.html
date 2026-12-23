@@ -1,0 +1,941 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinSight AI | Financial Knowledge Assistant</title>
+
+    <style>
+        :root {
+            --bg: #090e1b;
+            --panel: #111a2b;
+            --light: #18243a;
+            --border: #293750;
+            --text: #edf3ff;
+            --muted: #91a1ba;
+            --blue: #639cff;
+            --green: #48d6a0;
+            --red: #ff929e;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: radial-gradient(ellipse at top, #152440, var(--bg) 55%);
+            color: var(--text);
+        }
+
+        button, input { font: inherit; }
+
+        button { cursor: pointer; }
+
+        button:disabled {
+            opacity: .55;
+            cursor: wait;
+        }
+
+        .app {
+            max-width: 1350px;
+            margin: auto;
+            padding: 28px 22px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            display: grid;
+            place-items: center;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #3989ff, #805cff);
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        h1 { font-size: 25px; margin: 0; }
+
+        .subtitle {
+            color: var(--muted);
+            margin: 5px 0 0;
+        }
+
+        .online {
+            color: var(--green);
+            border: 1px solid #286b57;
+            background: #102b28;
+            padding: 10px 15px;
+            border-radius: 30px;
+            font-size: 13px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .sidebar, .chat-panel {
+            background: rgba(17, 26, 43, .96);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+        }
+
+        .sidebar { padding: 25px; }
+
+        .section-label {
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            color: var(--muted);
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .upload-icon {
+            width: 62px;
+            height: 62px;
+            display: grid;
+            place-items: center;
+            background: #1d3457;
+            border-radius: 15px;
+            font-size: 27px;
+            margin-bottom: 20px;
+        }
+
+        h2 { font-size: 20px; margin: 0 0 12px; }
+
+        .description {
+            font-size: 15px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .file-input {
+            width: 100%;
+            margin: 22px 0 16px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .primary {
+            width: 100%;
+            padding: 17px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            background: linear-gradient(110deg, #347ff5, #685bfa);
+            border: 0;
+        }
+
+        .upload-status {
+            font-size: 12px;
+            line-height: 1.7;
+            color: var(--green);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .documents-section {
+            margin-top: 28px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+        }
+
+        .documents-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .documents-heading h2 { font-size: 17px; margin: 0; }
+
+        .refresh-button {
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--light);
+            color: var(--blue);
+            font-size: 12px;
+        }
+
+        .document-count {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .document-card {
+            padding: 13px;
+            margin-top: 12px;
+            background: #0d1626;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        .document-name {
+            color: #d5e5ff;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .document-meta {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 7px;
+            line-height: 1.5;
+        }
+
+        .delete-button {
+            margin-top: 12px;
+            padding: 8px 12px;
+            background: #54232e;
+            color: #ff9ba8;
+            border: 1px solid #91404d;
+            border-radius: 7px;
+            font-size: 12px;
+        }
+
+        .empty-documents {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .info-box {
+            margin-top: 24px;
+            padding: 15px;
+            border: 1px solid var(--border);
+            background: #0d1626;
+            border-radius: 12px;
+        }
+
+        .info-box p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 7px 0 0;
+        }
+
+        .chat-panel {
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 780px;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 25px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .chat-header h2 { margin: 0; }
+
+        .clear-button {
+            background: transparent;
+            color: var(--muted);
+            font-size: 13px;
+            border: 0;
+        }
+
+        #chat {
+            flex: 1;
+            min-height: 480px;
+            max-height: 700px;
+            overflow-y: auto;
+            padding: 25px;
+        }
+
+        .message {
+            max-width: 92%;
+            margin-bottom: 20px;
+            padding: 16px 18px;
+            border-radius: 13px;
+            line-height: 1.7;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .user {
+            margin-left: auto;
+            background: linear-gradient(120deg, #2458a6, #344e9b);
+            border: 1px solid #5276c4;
+        }
+
+        .assistant {
+            margin-right: auto;
+            background: var(--light);
+            border: 1px solid #30415d;
+        }
+
+        .answer-label {
+            color: #8cbaff;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .sources-heading {
+            color: #9fc5ff;
+            font-weight: 700;
+            font-size: 13px;
+            margin: 20px 0 10px;
+        }
+
+        .source-card {
+            background: #101b2d;
+            border: 1px solid #34445e;
+            border-radius: 10px;
+            padding: 13px;
+            margin-top: 10px;
+        }
+
+        .source-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            color: #d5e5ff;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .source-meta {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 9px;
+        }
+
+        .source-card details { margin-top: 12px; }
+
+        .source-card summary {
+            color: var(--blue);
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .source-text {
+            color: #c4d0e2;
+            font-size: 12px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            margin-top: 12px;
+        }
+
+        .composer {
+            padding: 18px 22px;
+            border-top: 1px solid var(--border);
+            background: #0e1728;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        #question {
+            flex: 1;
+            min-width: 0;
+            padding: 16px;
+            background: var(--light);
+            border: 1px solid #34445e;
+            border-radius: 11px;
+            outline: none;
+            color: white;
+        }
+
+        #question:focus { border-color: var(--blue); }
+
+        #question::placeholder { color: #8292aa; }
+
+        .send-button {
+            padding: 0 25px;
+            border-radius: 11px;
+            background: #347ff5;
+            color: white;
+            font-weight: 700;
+            border: 0;
+        }
+
+        #status {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 10px 0 0;
+        }
+
+        @media(max-width: 850px) {
+            .dashboard { grid-template-columns: 1fr; }
+            .chat-panel { min-height: 650px; }
+        }
+
+        @media(max-width: 500px) {
+            .app { padding: 15px 10px; }
+            .online { display: none; }
+            .controls { flex-direction: column; }
+            .send-button { padding: 14px; }
+            .sidebar { padding: 18px; }
+        }
+    </style>
+</head>
+
+<body>
+<main class="app">
+
+    <header>
+        <div class="brand">
+            <div class="logo">F</div>
+            <div>
+                <h1>FinSight AI</h1>
+                <p class="subtitle">Financial Knowledge Assistant</p>
+            </div>
+        </div>
+        <div class="online">● Local AI Ready</div>
+    </header>
+
+    <div class="dashboard">
+
+        <aside class="sidebar">
+            <div class="section-label">DOCUMENT CENTER</div>
+
+            <div class="upload-icon">📄</div>
+            <h2>Upload documents</h2>
+
+            <p class="description">
+                Upload financial PDFs and ask questions about their contents.
+                Your documents are processed and stored for semantic search.
+            </p>
+
+            <form id="upload-form">
+                <input
+                    class="file-input"
+                    type="file"
+                    id="pdf-file"
+                    accept=".pdf,application/pdf"
+                    multiple
+                    required
+                >
+
+                <button class="primary" id="upload-button" type="submit">
+                    ↑ Upload PDFs
+                </button>
+            </form>
+
+            <p id="upload-status" class="upload-status" role="status"></p>
+
+            <section class="documents-section">
+                <div class="documents-heading">
+                    <h2>Uploaded documents</h2>
+                    <button class="refresh-button" id="refresh-documents"
+                            type="button">↻ Refresh</button>
+                </div>
+
+                <p id="document-count" class="document-count">
+                    Loading documents...
+                </p>
+
+                <div id="document-list" aria-live="polite">
+                    <p class="empty-documents">Loading your document library...</p>
+                </div>
+            </section>
+
+            <div class="info-box">
+                <strong>Supported format</strong>
+                <p>PDF documents only · Maximum file size 10 MB</p>
+            </div>
+
+            <div class="info-box">
+                <strong>Privacy</strong>
+                <p>AI inference runs locally through Ollama.</p>
+            </div>
+        </aside>
+
+        <section class="chat-panel">
+
+            <div class="chat-header">
+                <h2>AI Conversation</h2>
+                <button class="clear-button" id="clear-chat" type="button">
+                    Clear conversation
+                </button>
+            </div>
+
+            <section id="chat" aria-live="polite">
+                <div class="message assistant">
+                    <div class="answer-label">FinSight AI</div>
+                    Hello! Upload a financial PDF and ask me questions about its contents.
+                </div>
+            </section>
+
+            <div class="composer">
+                <form id="chat-form" class="controls">
+                    <input
+                        id="question"
+                        type="text"
+                        placeholder="Ask a question about your documents..."
+                        minlength="3"
+                        required
+                    >
+                    <button class="send-button" id="send-button" type="submit">
+                        Send ↑
+                    </button>
+                </form>
+                <p id="status" role="status"></p>
+            </div>
+
+        </section>
+    </div>
+</main>
+
+<script>
+    const chat = document.getElementById("chat");
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("question");
+    const status = document.getElementById("status");
+    const sendButton = document.getElementById("send-button");
+    const clearButton = document.getElementById("clear-chat");
+
+    const uploadForm = document.getElementById("upload-form");
+    const pdfFile = document.getElementById("pdf-file");
+    const uploadButton = document.getElementById("upload-button");
+    const uploadStatus = document.getElementById("upload-status");
+
+    const documentList = document.getElementById("document-list");
+    const documentCount = document.getElementById("document-count");
+    const refreshDocumentsButton =
+        document.getElementById("refresh-documents");
+
+    const HISTORY_KEY = "financial_ai_chat_history";
+
+
+    // CHAT HISTORY
+
+    function saveHistory() {
+        sessionStorage.setItem(HISTORY_KEY, chat.innerHTML);
+    }
+
+    function scrollChat() {
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    function addMessage(text, sender) {
+        const message = document.createElement("div");
+        message.className = `message ${sender}`;
+        message.textContent = text;
+        chat.appendChild(message);
+        scrollChat();
+        saveHistory();
+        return message;
+    }
+
+
+    // DOCUMENT LIST
+
+    function renderDocuments(data) {
+        const documents = data.documents || [];
+
+        documentList.replaceChildren();
+
+        documentCount.textContent =
+            `${data.total_documents ?? documents.length} document(s) indexed`;
+
+        if (documents.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "empty-documents";
+            empty.textContent = "No documents uploaded yet.";
+            documentList.appendChild(empty);
+            return;
+        }
+
+        documents.forEach((item) => {
+            const card = document.createElement("div");
+            card.className = "document-card";
+
+            const name = document.createElement("div");
+            name.className = "document-name";
+            name.textContent = item.filename || "Unnamed document";
+
+            const meta = document.createElement("div");
+            meta.className = "document-meta";
+
+            const chunks = Number(item.total_chunks) || 0;
+            const pages = Number(item.pages_indexed) || 0;
+
+            meta.textContent =
+                `${chunks} chunk(s) · ${pages} page(s) indexed`;
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.className = "delete-button";
+            deleteButton.textContent = "Delete document";
+
+            deleteButton.addEventListener("click", async () => {
+                const confirmed = window.confirm(
+                    `Are you sure you want to permanently delete "${item.filename}" and all its stored chunks?`
+                );
+
+                if (!confirmed) return;
+
+                deleteButton.disabled = true;
+                deleteButton.textContent = "Deleting...";
+
+                try {
+                    const response = await fetch(
+                        `/documents/${encodeURIComponent(item.filename)}`,
+                        { method: "DELETE" }
+                    );
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            result.detail || "Document deletion failed."
+                        );
+                    }
+
+                    await loadDocuments();
+
+                    alert(
+                        `${item.filename} deleted successfully. ` +
+                        `${result.deleted_chunks} chunks removed.`
+                    );
+
+                } catch (error) {
+                    alert(error.message);
+                    deleteButton.disabled = false;
+                    deleteButton.textContent = "Delete document";
+                }
+            });
+
+            card.appendChild(name);
+            card.appendChild(meta);
+            card.appendChild(deleteButton);
+
+            documentList.appendChild(card);
+        });
+    }
+
+
+    // LOAD DOCUMENTS
+
+    async function loadDocuments() {
+        documentCount.textContent = "Loading documents...";
+        documentList.replaceChildren();
+
+        try {
+            const response = await fetch("/documents");
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "Could not load documents."
+                );
+            }
+
+            renderDocuments(data);
+
+        } catch (error) {
+            documentCount.textContent = "Document list unavailable";
+
+            const message = document.createElement("p");
+            message.className = "empty-documents";
+            message.textContent = error.message;
+
+            documentList.appendChild(message);
+        }
+    }
+
+    refreshDocumentsButton.addEventListener("click", loadDocuments);
+
+
+    // LOAD CHAT HISTORY
+
+    function loadHistory() {
+        const savedHistory = sessionStorage.getItem(HISTORY_KEY);
+
+        if (!savedHistory) return;
+
+        try {
+            chat.innerHTML = savedHistory;
+        } catch (error) {
+            sessionStorage.removeItem(HISTORY_KEY);
+        }
+    }
+
+    loadHistory();
+    loadDocuments();
+
+
+    // CLEAR CHAT
+
+    clearButton.addEventListener("click", () => {
+        chat.innerHTML = "";
+        sessionStorage.removeItem(HISTORY_KEY);
+
+        addMessage(
+            "Hello! Upload a financial PDF and ask me a question about its contents.",
+            "assistant"
+        );
+
+        status.textContent = "Conversation cleared.";
+    });
+
+
+    // AI SEARCH
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const query = input.value.trim();
+
+        if (query.length < 3 || sendButton.disabled) return;
+
+        addMessage(query, "user");
+
+        input.value = "";
+        sendButton.disabled = true;
+        input.disabled = true;
+
+        status.textContent = "Searching your documents...";
+
+        const thinking = addMessage(
+            "Searching documents and generating answer...",
+            "assistant"
+        );
+
+        try {
+            const response = await fetch("/search", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    query: query,
+                    limit: 5
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "Search request failed."
+                );
+            }
+
+            thinking.remove();
+
+            if (!data.results || data.results.length === 0) {
+                addMessage(
+                    data.answer ||
+                    "I couldn't find relevant information in your uploaded documents.",
+                    "assistant"
+                );
+            } else {
+                addAnswerWithSources(data.answer, data.results);
+            }
+
+            status.textContent = "";
+
+        } catch (error) {
+            thinking.remove();
+            addMessage(
+                "Sorry, I couldn't complete your search. Please try again.",
+                "assistant"
+            );
+            status.textContent = error.message;
+
+        } finally {
+            sendButton.disabled = false;
+            input.disabled = false;
+            input.focus();
+        }
+    });
+
+
+    // DISPLAY ANSWER AND SOURCES
+
+    function addAnswerWithSources(answer, results) {
+        const message = document.createElement("div");
+        message.className = "message assistant";
+
+        const label = document.createElement("div");
+        label.className = "answer-label";
+        label.textContent = "FinSight AI Answer";
+
+        const answerText = document.createElement("div");
+        answerText.textContent = answer;
+
+        message.appendChild(label);
+        message.appendChild(answerText);
+
+        if (results && results.length > 0) {
+            const heading = document.createElement("div");
+            heading.className = "sources-heading";
+            heading.textContent = `Document sources (${results.length})`;
+
+            message.appendChild(heading);
+
+            results.forEach((item, index) => {
+                const card = document.createElement("div");
+                card.className = "source-card";
+
+                const header = document.createElement("div");
+                header.className = "source-header";
+
+                const name = document.createElement("span");
+                name.textContent =
+                    `${index + 1}. ${item.document_name}`;
+
+                const page = document.createElement("span");
+                page.textContent =
+                    item.page_number !== null &&
+                    item.page_number !== undefined
+                    ? `Page ${item.page_number}`
+                    : "Page unavailable";
+
+                header.appendChild(name);
+                header.appendChild(page);
+
+                const meta = document.createElement("div");
+                meta.className = "source-meta";
+
+                const similarity = Number(item.similarity);
+
+                meta.textContent = `Similarity: ${
+                    Number.isFinite(similarity)
+                    ? (similarity * 100).toFixed(2) + "%"
+                    : "Unavailable"
+                }`;
+
+                const details = document.createElement("details");
+                const summary = document.createElement("summary");
+                summary.textContent = "View extracted document text";
+
+                const sourceText = document.createElement("div");
+                sourceText.className = "source-text";
+                sourceText.textContent = item.chunk_text;
+
+                details.appendChild(summary);
+                details.appendChild(sourceText);
+
+                card.appendChild(header);
+                card.appendChild(meta);
+                card.appendChild(details);
+
+                message.appendChild(card);
+            });
+        }
+
+        chat.appendChild(message);
+        scrollChat();
+        saveHistory();
+    }
+
+
+    // MULTIPLE PDF UPLOAD
+
+    uploadForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const files = Array.from(pdfFile.files);
+
+        if (files.length === 0) {
+            uploadStatus.textContent =
+                "Please select at least one PDF file.";
+            return;
+        }
+
+        const invalidFile = files.find(
+            file => !file.name.toLowerCase().endsWith(".pdf")
+        );
+
+        if (invalidFile) {
+            uploadStatus.textContent =
+                `${invalidFile.name}: only PDF files are supported.`;
+            return;
+        }
+
+        const oversizedFile = files.find(
+            file => file.size > 10 * 1024 * 1024
+        );
+
+        if (oversizedFile) {
+            uploadStatus.textContent =
+                `${oversizedFile.name}: file size must be under 10 MB.`;
+            return;
+        }
+
+        const formData = new FormData();
+
+        files.forEach(file => {
+            formData.append("files", file);
+        });
+
+        uploadButton.disabled = true;
+        uploadStatus.textContent =
+            `Uploading and processing ${files.length} PDF(s)...`;
+
+        try {
+            const response = await fetch("/documents/upload", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "Upload failed."
+                );
+            }
+
+            const messages = (data.results || []).map(item => {
+                if (item.status === "success") {
+                    return `✓ ${item.filename}: ${item.saved_chunks} chunks saved.`;
+                }
+
+                return `✗ ${item.filename}: ${item.error || "Upload failed."}`;
+            });
+
+            uploadStatus.textContent =
+                `${data.successful} PDF(s) uploaded successfully. ` +
+                `${data.failed} failed.\n` +
+                messages.join("\n");
+
+            pdfFile.value = "";
+
+            await loadDocuments();
+
+        } catch (error) {
+            uploadStatus.textContent = error.message;
+
+        } finally {
+            uploadButton.disabled = false;
+        }
+    });
+
+</script>
+
+</body>
+</html>
