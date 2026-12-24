@@ -1,4 +1,4 @@
-﻿BEGIN;
+BEGIN;
 
 ALTER TABLE document_chunks
 ALTER COLUMN user_id SET NOT NULL;
