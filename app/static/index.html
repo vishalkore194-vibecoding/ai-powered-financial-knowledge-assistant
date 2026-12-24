@@ -860,6 +860,11 @@
 
         const files = Array.from(pdfFile.files);
 
+        if (files.length > 10) {
+            uploadStatus.textContent = "Select at most 10 PDFs per request.";
+            return;
+        }
+
         if (files.length === 0) {
             uploadStatus.textContent =
                 "Please select at least one PDF file.";

@@ -1,19 +1,20 @@
-from sentence_transformers import SentenceTransformer
+from threading import Lock
 
 _model = None
+_model_lock = Lock()
 
 
 def get_embedding_model():
     global _model
 
     if _model is None:
-        print("Loading AI embedding model...")
+        with _model_lock:
+            if _model is None:
+                from sentence_transformers import SentenceTransformer
 
-        _model = SentenceTransformer(
-            "sentence-transformers/all-MiniLM-L6-v2"
-        )
-
-        print("Embedding model loaded successfully!")
+                _model = SentenceTransformer(
+                    "sentence-transformers/all-MiniLM-L6-v2"
+                )
 
     return _model
 

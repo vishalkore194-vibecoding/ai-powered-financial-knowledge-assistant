@@ -1,15 +1,18 @@
 
 import hashlib
+import os
+import uuid
+
+import pytest
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
 from app.core.database import get_database_connection
-from app.services.embeddings import generate_embeddings
 from app.services.vector_store import save_document_chunks
 
 
-DOCUMENT_NAME = "__concurrency_lock_test__.pdf"
-TEST_CONTENT = b"Temporary concurrent upload test"
+DOCUMENT_NAME = f"__concurrency_lock_test_{uuid.uuid4().hex}__.pdf"
+TEST_CONTENT = DOCUMENT_NAME.encode()
 FILE_HASH = hashlib.sha256(TEST_CONTENT).hexdigest()
 
 
@@ -39,12 +42,14 @@ def upload_test_document(barrier, chunks, embeddings):
         return ("rejected", str(error))
 
 
-def test_concurrent_uploads_prevent_duplicates():
+@pytest.mark.skipif(not os.getenv("TEST_DATABASE_URL"), reason="Set TEST_DATABASE_URL to a disposable pgvector database")
+def test_concurrent_uploads_prevent_duplicates(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", os.environ["TEST_DATABASE_URL"])
     cleanup_test_document()
 
     try:
         chunks = ["Temporary concurrent upload test chunk"]
-        embeddings = generate_embeddings(chunks)
+        embeddings = [[1.0] + [0.0] * 383]
         barrier = Barrier(2)
 
         with ThreadPoolExecutor(max_workers=2) as executor:

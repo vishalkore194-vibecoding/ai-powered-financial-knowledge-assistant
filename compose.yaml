@@ -1,0 +1,19 @@
+services:
+  database:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: financial_ai_assistant
+      POSTGRES_USER: finsight
+      POSTGRES_PASSWORD: finsight_local
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - finsight_pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finsight -d financial_ai_assistant"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  finsight_pgdata:
