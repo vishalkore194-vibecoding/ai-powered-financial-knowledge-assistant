@@ -62,3 +62,10 @@ def test_split_pages_preserves_page_numbers():
     assert chunks[0]["page_number"] == 1
     assert chunks[1]["page_number"] == 2
 
+
+
+def test_overlap_does_not_make_next_chunk_oversize():
+    text = "a" * 90 + "\n" + "b" * 90
+    chunks = split_text(text, chunk_size=100, overlap=20)
+    assert all(len(chunk) <= 100 for chunk in chunks)
+    assert "b" * 90 in chunks[-1]

@@ -1,10 +1,11 @@
 
 import json
+import os
 import re
 from urllib.request import Request, urlopen
 
-OLLAMA_URL = "http://localhost:11434/api/chat"
-MODEL_NAME = "qwen2.5:1.5b"
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/chat")
+MODEL_NAME = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b")
 
 
 def normalize_text(text):

@@ -1,11 +1,13 @@
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.services.semantic_search import search_similar_chunks
 from app.services.llm import generate_answer
 
-import traceback
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -13,6 +15,14 @@ router = APIRouter()
 class SearchRequest(BaseModel):
     query: str = Field(..., min_length=3)
     limit: int = Field(default=5, ge=1, le=20)
+
+    @field_validator("query")
+    @classmethod
+    def validate_query(cls, value):
+        value = value.strip()
+        if not 3 <= len(value) <= 2000:
+            raise ValueError("Query must contain 3–2000 characters.")
+        return value
 
 
 @router.post("/search")
@@ -39,13 +49,9 @@ def search_documents(request: SearchRequest):
             "results": results
         }
 
-    except Exception as e:
-        # Temporary debugging: print the actual error
-        print("\n========== SEARCH API ERROR ==========")
-        traceback.print_exc()
-        print("======================================\n")
-
+    except Exception:
+        logger.exception("Search failed")
         raise HTTPException(
-            status_code=500,
-            detail=str(e)
+            status_code=503,
+            detail="Search is temporarily unavailable. Check the database and local AI service."
         )

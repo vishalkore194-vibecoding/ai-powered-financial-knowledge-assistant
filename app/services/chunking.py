@@ -53,6 +53,9 @@ def split_text(
             if overlap_text and " " in overlap_text:
                 overlap_text = overlap_text[overlap_text.find(" ") + 1:]
 
+            # The overlap must fit alongside the next complete line.
+            available = chunk_size - len(line) - 1
+            overlap_text = overlap_text[-available:] if available > 0 else ""
             current_chunk = overlap_text + "\n" + line if overlap_text else line
 
     if current_chunk.strip():

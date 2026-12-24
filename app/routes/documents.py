@@ -1,5 +1,6 @@
 
 import hashlib
+import logging
 from io import BytesIO
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
@@ -13,6 +14,8 @@ from app.services.vector_store import save_document_chunks
 router = APIRouter()
 
 MAX_FILE_SIZE = 10 * 1024 * 1024
+MAX_FILES = 10
+logger = logging.getLogger(__name__)
 
 
 # ==========================================
@@ -128,6 +131,11 @@ def process_pdf(filename, content, file_hash):
 @router.post("/documents/upload")
 async def upload_documents(files: list[UploadFile] = File(...)):
 
+    if len(files) > MAX_FILES:
+        for file in files:
+            await file.close()
+        raise HTTPException(status_code=422, detail="Upload at most 10 files per request.")
+
     results = []
 
     for file in files:
@@ -148,6 +156,9 @@ async def upload_documents(files: list[UploadFile] = File(...)):
 
             if not content:
                 raise ValueError("The uploaded file is empty.")
+
+            if not content.lstrip().startswith(b"%PDF-"):
+                raise ValueError("The uploaded file is not a valid PDF.")
 
             # Generate SHA-256 fingerprint
             file_hash = hashlib.sha256(content).hexdigest()
@@ -175,16 +186,19 @@ async def upload_documents(files: list[UploadFile] = File(...)):
 
             results.append(result)
 
-        except Exception as error:
-
-            print(
-                f"UPLOAD ERROR: filename={filename!r}, error={error}"
-            )
-
+        except ValueError as error:
             results.append({
                 "filename": filename,
                 "status": "failed",
                 "error": str(error)
+            })
+
+        except Exception:
+            logger.exception("PDF processing failed")
+            results.append({
+                "filename": filename,
+                "status": "failed",
+                "error": "Could not process this PDF. Check the file and local services."
             })
 
         finally:
