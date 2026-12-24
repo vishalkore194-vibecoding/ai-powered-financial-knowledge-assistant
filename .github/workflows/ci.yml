@@ -1,0 +1,93 @@
+name: FinSight AI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: finsight
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: financial_ai_assistant
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U finsight -d financial_ai_assistant"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://finsight:ci_test_password@localhost:5432/financial_ai_assistant
+      RATE_LIMIT_STORAGE_URI: memory://
+      HF_HOME: /home/runner/.cache/huggingface
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-docker.txt
+
+      - name: Generate temporary JWT secret
+        run: |
+          python -c "import secrets; print('JWT_SECRET_KEY=' + secrets.token_hex(32))" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-docker.txt
+          python -m pip check
+
+      - name: Cache embedding model
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.cache/huggingface
+          key: finsight-embedding-model-v1
+
+      - name: Initialize test database
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import psycopg
+
+          with psycopg.connect(
+              os.environ["DATABASE_URL"],
+              autocommit=True
+          ) as conn:
+              for migration in sorted(Path("migrations").glob("*.sql")):
+                  print(f"Applying {migration.name}")
+                  conn.execute(migration.read_text(encoding="utf-8"))
+
+          print("Database initialized successfully.")
+          PY
+
+      - name: Run automated tests
+        run: python -m pytest -v --junitxml=test-results.xml
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: finsight-test-results
+          path: test-results.xml
+          if-no-files-found: ignore
