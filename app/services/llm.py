@@ -1,10 +1,14 @@
+import os
 
 import json
 import re
 from urllib.request import Request, urlopen
 
-OLLAMA_URL = "http://localhost:11434/api/chat"
-MODEL_NAME = "qwen2.5:1.5b"
+OLLAMA_URL = os.getenv(
+    "OLLAMA_URL",
+    "http://localhost:11434/api/chat"
+)
+MODEL_NAME = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b")
 
 
 def normalize_text(text):
@@ -135,6 +139,7 @@ def find_topic_evidence(query, search_results):
                 return (
                     "Taxable income is calculated by subtracting "
                     "line 14 from line 11b.\n\n"
+                    "If the result is zero or negative, enter zero.\n\n"
                     f"Source: {get_source(item)}."
                 )
 

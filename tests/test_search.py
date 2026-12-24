@@ -225,9 +225,10 @@ def test_semantic_search(monkeypatch):
 
     parameters = cursor.execute.call_args.args[1]
 
-    assert parameters[1] == 12345
+    assert parameters[1] == "financial planning"
+    assert parameters[2] == 12345
     assert parameters[3] == 0.45
-    assert parameters[5] == 5
+    assert parameters[4] == 5
 
 
 # ==========================================
