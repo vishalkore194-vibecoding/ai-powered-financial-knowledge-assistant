@@ -1,128 +1,297 @@
+﻿# FinSight AI
 
-# AI-Powered Financial Knowledge Assistant
+### AI-Powered Financial Knowledge Assistant
 
-An AI-powered financial knowledge assistant designed to help users upload financial documents and retrieve meaningful information through intelligent document processing.
+![Python](https://img.shields.io/badge/Python-3.14-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-336791)
+![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED)
+![Tests](https://img.shields.io/badge/Tests-94-green)
+![CI](https://github.com/vishalkore194-vibecoding/ai-powered-financial-knowledge-assistant/actions/workflows/ci.yml/badge.svg)
 
-## Project Overview
+## Overview
 
-This project aims to build an enterprise-style financial knowledge assistant using Python, FastAPI, Retrieval-Augmented Generation (RAG), and Large Language Models.
+FinSight AI is a full-stack financial document intelligence
+platform powered by Retrieval-Augmented Generation (RAG).
 
-The application will progressively support document ingestion, semantic search, and AI-powered question answering.
+Users can securely upload financial PDF documents, ask
+natural-language questions, and receive document-grounded
+answers with source references.
 
-## Current Features
+The platform uses locally hosted language models and does
+not require a paid LLM API key.
 
-- FastAPI backend
-- REST API endpoints
-- Application health check
-- PDF document upload
-- PDF text extraction
-- File size validation (10 MB)
-- PDF format validation
+## Key Features
+
+- AI-powered financial document analysis
+- Multi-document PDF ingestion
+- Hybrid semantic and keyword retrieval
+- Vector embeddings and similarity search
+- Document-grounded answers with page references
+- JWT-based authentication
+- Argon2 password hashing
+- User-level document isolation
+- API rate limiting
+- Duplicate document detection
+- Transaction-safe document storage
+- Interactive web dashboard
+- Docker Compose orchestration
+- Automated testing and continuous integration
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Web Dashboard] --> B[FastAPI Backend]
+    B --> C[JWT Authentication]
+    C --> D[PDF Processing]
+    C --> E[Hybrid Retrieval]
+    D --> F[Text Chunking]
+    F --> G[Sentence Transformers]
+    G --> H[(PostgreSQL + PgVector)]
+    E --> H
+    H --> I[Retrieved Context]
+    I --> J[Ollama Local LLM]
+    J --> K[Answer with Sources]
+    K --> A
+```
 
 ## Technology Stack
 
-| Category | Technology |
+| Component | Technology |
 |---|---|
-| Programming | Python |
+| Language | Python 3.14 |
 | Backend | FastAPI |
-| API Server | Uvicorn |
+| Database | PostgreSQL |
+| Vector Database | PgVector |
+| Embeddings | all-MiniLM-L6-v2 |
+| Language Model | Qwen2.5 1.5B |
+| Model Runtime | Ollama |
 | PDF Processing | PyPDF |
-| AI Framework | LangChain (planned) |
-| LLM | OpenAI API (planned) |
-| Database | PostgreSQL (planned) |
-| Vector Search | PgVector (planned) |
-| Cache | Redis (planned) |
-| Containerization | Docker (planned) |
-| Cloud | AWS (planned) |
+| Authentication | JWT |
+| Password Security | Argon2 |
+| Frontend | HTML, CSS, JavaScript |
+| Testing | Pytest |
+| Containerization | Docker and Docker Compose |
+| Continuous Integration | GitHub Actions |
+
+## RAG Workflow
+
+1. Authenticate the user.
+2. Upload and validate financial PDF documents.
+3. Extract text with page metadata.
+4. Split text into manageable chunks.
+5. Generate 384-dimensional vector embeddings.
+6. Store embeddings in PostgreSQL using PgVector.
+7. Retrieve relevant chunks using hybrid search.
+8. Generate answers using retrieved document context.
+9. Return answers with document and page references.
 
 ## Project Structure
 
 ```text
 financial-ai-assistant/
-│
-├── main.py
-├── README.md
-├── .gitignore
-├── requirements.txt
-└── venv/
+|-- app/
+|   |-- core/
+|   |   |-- database.py
+|   |   |-- security.py
+|   |   |-- rate_limiter.py
+|   |-- routes/
+|   |   |-- auth.py
+|   |   |-- documents.py
+|   |   |-- search.py
+|   |-- services/
+|   |   |-- chunking.py
+|   |   |-- embeddings.py
+|   |   |-- vector_store.py
+|   |   |-- semantic_search.py
+|   |   |-- llm.py
+|   |-- static/
+|       |-- index.html
+|-- migrations/
+|-- tests/
+|-- .github/workflows/
+|-- .dockerignore
+|-- .gitignore
+|-- .env.example
+|-- Dockerfile
+|-- docker-compose.yml
+|-- requirements-docker.txt
+|-- pytest.ini
+|-- main.py
+|-- README.md
 ```
 
-Note: The virtual environment is local and excluded from Git.
+## Getting Started
 
-## Installation
+### Prerequisites
 
-Clone the repository:
+- Git
+- Docker Desktop or Docker Engine
+- Docker Compose
+- Python for generating local configuration
+- Internet access for initial dependency and model downloads
+
+### Clone Repository
 
 ```bash
 git clone https://github.com/vishalkore194-vibecoding/ai-powered-financial-knowledge-assistant.git
-```
-
-Navigate into the project:
-
-```bash
 cd ai-powered-financial-knowledge-assistant
 ```
 
-Create a virtual environment:
+### Configure Environment
+
+Create a `.env.docker` file using `.env.example`.
+
+Generate independent, strong secrets for the database
+password and JWT signing key:
 
 ```bash
-python -m venv venv
+python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Activate it on Windows PowerShell:
+Run the command separately for each secret.
 
-```powershell
-.\venv\Scripts\Activate.ps1
+Example configuration:
+
+```env
+POSTGRES_DB=financial_ai_assistant
+POSTGRES_USER=finsight
+POSTGRES_PASSWORD=replace_with_generated_password
+JWT_SECRET_KEY=replace_with_generated_secret
+OLLAMA_MODEL=qwen2.5:1.5b
 ```
 
-Install dependencies:
+Never commit actual credentials.
+
+### Start Application
 
 ```bash
-pip install -r requirements.txt
+docker compose --env-file .env.docker up -d --build
 ```
 
-Run the application:
+The initial setup downloads dependencies and the local
+language model.
+
+### Access Application
+
+- Dashboard: http://localhost:8001
+- Swagger API: http://localhost:8001/docs
+- ReDoc: http://localhost:8001/redoc
+- Health Check: http://localhost:8001/health
+
+### Stop Application
 
 ```bash
-uvicorn main:app --reload
+docker compose --env-file .env.docker down
 ```
 
-## API Documentation
+Database and model volumes are preserved.
 
-Once the server is running:
+## API Endpoints
 
-- Home: http://127.0.0.1:8000/
-- Health Check: http://127.0.0.1:8000/health
-- Swagger Documentation: http://127.0.0.1:8000/docs
+| Method | Endpoint | Authentication |
+|---|---|---|
+| GET | /health | No |
+| POST | /auth/register | No |
+| POST | /auth/login | No |
+| GET | /auth/me | Yes |
+| POST | /documents/upload | Yes |
+| GET | /documents | Yes |
+| DELETE | /documents/{filename} | Yes |
+| POST | /search | Yes |
 
-## Development Roadmap
+## Security Architecture
 
-- [x] FastAPI application
-- [x] Health check endpoint
-- [x] PDF upload API
-- [x] PDF text extraction
-- [ ] LangChain integration
-- [ ] OpenAI integration
-- [ ] Document chunking
-- [ ] Embedding generation
-- [ ] PostgreSQL and PgVector integration
-- [ ] RAG question-answering pipeline
-- [ ] Redis caching
-- [ ] Docker deployment
-- [ ] AWS deployment
+- Argon2 password hashing
+- Time-limited JWT access tokens
+- Authenticated document operations
+- User-scoped database queries
+- Parameterized SQL queries
+- API rate limiting
+- File type and size validation
+- Duplicate file detection
+- HTTP security headers
+- Sanitized validation responses
+- Environment-based secret management
+- Non-root Docker application user
+- Secret exclusion from Docker build context
 
-## Security
+## Automated Testing
 
-- Environment variables will be used for API credentials.
-- Uploaded documents are not committed to Git.
-- API keys and secrets must never be published.
+The project includes 94 automated tests covering:
 
-## Project Status
+- Authentication and authorization
+- API validation
+- Document processing
+- Text chunking
+- Semantic and hybrid retrieval
+- Concurrent document uploads
+- User data isolation
+- Rate limiting
+- Security headers
+- LLM response generation
 
-Currently under active development.
+Run tests using an isolated, migrated test database and
+test-only environment configuration:
+
+```bash
+python -m pytest -q
+```
+
+## Continuous Integration
+
+GitHub Actions automatically performs:
+
+1. Repository checkout
+2. Python environment configuration
+3. PostgreSQL and PgVector initialization
+4. Dependency installation
+5. Database migration execution
+6. Automated test execution
+7. Test artifact publication
+
+## Use Cases
+
+- Financial knowledge management
+- Financial document question answering
+- Internal banking knowledge assistants
+- Financial policy retrieval
+- Enterprise document intelligence prototypes
+
+## Current Limitations
+
+- Scanned PDFs require OCR support, which is not implemented.
+- Small local language models may produce inaccurate answers.
+- Hybrid retrieval uses a heuristic ranking strategy.
+- Rate limiting uses in-memory storage by default.
+- Logout does not revoke previously issued JWTs.
+- The health endpoint checks application liveness.
+- Production deployment requires additional security hardening.
+
+This application is a portfolio project and is not intended
+to provide professional financial advice.
+
+## Future Enhancements
+
+- OCR-based document extraction
+- Redis-backed distributed rate limiting
+- Advanced vector indexing and reranking
+- Streaming AI responses
+- Refresh tokens and token revocation
+- Monitoring and observability
+- Cloud deployment
+- Automated deployment pipelines
 
 ## Author
 
-Vishal Kore
+**Vishal Kore**
+
+Python Developer | Backend Engineering | Generative AI
 
 GitHub: https://github.com/vishalkore194-vibecoding
+
+## Project Status
+
+Core application implemented, containerized and tested.
+Continuous integration configured. Cloud deployment pending.
