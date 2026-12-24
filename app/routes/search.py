@@ -1,37 +1,54 @@
 
-from fastapi import APIRouter, HTTPException
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from app.core.rate_limiter import limit_user
 from pydantic import BaseModel, Field
 
+from app.core.security import get_current_user
 from app.services.semantic_search import search_similar_chunks
 from app.services.llm import generate_answer
 
-import traceback
 
 router = APIRouter()
 
+logger = logging.getLogger(__name__)
+
 
 class SearchRequest(BaseModel):
-    query: str = Field(..., min_length=3)
-    limit: int = Field(default=5, ge=1, le=20)
+    query: str = Field(
+        ...,
+        min_length=3,
+        max_length=2000
+    )
+
+    limit: int = Field(
+        default=5,
+        ge=1,
+        le=20
+    )
 
 
 @router.post("/search")
-def search_documents(request: SearchRequest):
+def search_documents(
+    request: SearchRequest,
+    http_request: Request,
+    current_user=Depends(get_current_user)
+):
+    limit_user(http_request, 'search', current_user['id'], 10)
 
     try:
-        # Step 1: Search for relevant document chunks
         results = search_similar_chunks(
             request.query,
-            request.limit
+            request.limit,
+            user_id=current_user["id"]
         )
 
-        # Step 2: Generate an answer using Ollama
         answer = generate_answer(
             request.query,
             results
         )
 
-        # Step 3: Return answer and source information
         return {
             "query": request.query,
             "answer": answer,
@@ -39,13 +56,10 @@ def search_documents(request: SearchRequest):
             "results": results
         }
 
-    except Exception as e:
-        # Temporary debugging: print the actual error
-        print("\n========== SEARCH API ERROR ==========")
-        traceback.print_exc()
-        print("======================================\n")
+    except Exception:
+        logger.exception("Search operation failed")
 
         raise HTTPException(
             status_code=500,
-            detail=str(e)
+            detail="Unable to complete the search. Please try again."
         )

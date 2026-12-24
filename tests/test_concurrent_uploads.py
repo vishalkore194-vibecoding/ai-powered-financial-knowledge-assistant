@@ -2,85 +2,117 @@
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
+from uuid import uuid4
+
+import pytest
 
 from app.core.database import get_database_connection
+from app.core.security import hash_password
 from app.services.embeddings import generate_embeddings
 from app.services.vector_store import save_document_chunks
 
 
-DOCUMENT_NAME = "__concurrency_lock_test__.pdf"
-TEST_CONTENT = b"Temporary concurrent upload test"
-FILE_HASH = hashlib.sha256(TEST_CONTENT).hexdigest()
+@pytest.fixture
+def test_user_id():
+    email = f"concurrency_{uuid4().hex}@example.com"
 
-
-def cleanup_test_document():
     with get_database_connection() as connection:
-        with connection.cursor() as cursor:
-            cursor.execute(
-                "DELETE FROM document_chunks WHERE document_name = %s",
-                (DOCUMENT_NAME,)
+        user_id = connection.execute(
+            """
+            INSERT INTO users
+            (email, full_name, password_hash)
+            VALUES (%s, %s, %s)
+            RETURNING id
+            """,
+            (
+                email,
+                "Concurrency Test",
+                hash_password("Concurrency-Test-Password!")
+            )
+        ).fetchone()[0]
+
+    try:
+        yield user_id
+
+    finally:
+        with get_database_connection() as connection:
+            connection.execute(
+                "DELETE FROM document_chunks WHERE user_id = %s",
+                (user_id,)
+            )
+
+            connection.execute(
+                "DELETE FROM users WHERE id = %s",
+                (user_id,)
             )
 
 
-def upload_test_document(barrier, chunks, embeddings):
-    barrier.wait()
+def test_concurrent_uploads_prevent_duplicates(test_user_id):
+    filename = f"concurrency_{uuid4().hex}.pdf"
 
-    try:
-        saved = save_document_chunks(
-            DOCUMENT_NAME,
-            chunks,
-            embeddings,
-            [1],
-            FILE_HASH
-        )
-        return ("success", saved)
+    file_hash = hashlib.sha256(
+        filename.encode()
+    ).hexdigest()
 
-    except ValueError as error:
-        return ("rejected", str(error))
+    chunks = ["Temporary concurrent upload test chunk"]
+    embeddings = generate_embeddings(chunks)
 
+    barrier = Barrier(2)
 
-def test_concurrent_uploads_prevent_duplicates():
-    cleanup_test_document()
+    def upload():
+        barrier.wait(timeout=30)
 
-    try:
-        chunks = ["Temporary concurrent upload test chunk"]
-        embeddings = generate_embeddings(chunks)
-        barrier = Barrier(2)
+        try:
+            saved = save_document_chunks(
+                filename,
+                chunks,
+                embeddings,
+                [1],
+                file_hash,
+                test_user_id
+            )
 
-        with ThreadPoolExecutor(max_workers=2) as executor:
-            futures = [
-                executor.submit(
-                    upload_test_document,
-                    barrier,
-                    chunks,
-                    embeddings
-                )
-                for _ in range(2)
-            ]
+            return ("success", saved)
 
-            results = [future.result() for future in futures]
+        except ValueError as error:
+            return ("rejected", str(error))
 
-        successful = [r for r in results if r[0] == "success"]
-        rejected = [r for r in results if r[0] == "rejected"]
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        futures = [
+            executor.submit(upload)
+            for _ in range(2)
+        ]
 
-        assert len(successful) == 1
-        assert successful[0][1] == 1
-        assert len(rejected) == 1
-        assert "already exists" in rejected[0][1]
+        results = [
+            future.result()
+            for future in futures
+        ]
 
-        with get_database_connection() as connection:
-            with connection.cursor() as cursor:
-                cursor.execute(
-                    """
-                    SELECT COUNT(*)
-                    FROM document_chunks
-                    WHERE document_name = %s
-                    """,
-                    (DOCUMENT_NAME,)
-                )
-                count = cursor.fetchone()[0]
+    successful = [
+        result for result in results
+        if result[0] == "success"
+    ]
 
-        assert count == 1
+    rejected = [
+        result for result in results
+        if result[0] == "rejected"
+    ]
 
-    finally:
-        cleanup_test_document()
+    assert len(successful) == 1
+    assert successful[0][1] == 1
+
+    assert len(rejected) == 1
+    assert "already exists" in rejected[0][1]
+
+    with get_database_connection() as connection:
+        count = connection.execute(
+            """
+            SELECT COUNT(*)
+            FROM document_chunks
+            WHERE document_name = %s
+            AND user_id = %s
+            """,
+            (filename, test_user_id)
+        ).fetchone()[0]
+
+    assert count == 1

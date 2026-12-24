@@ -6,10 +6,27 @@ from fastapi.testclient import TestClient
 from pypdf import PdfWriter
 
 from main import app
+from app.core.security import get_current_user
 from app.routes import documents
 
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def authenticated_user(monkeypatch):
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user,
+        lambda: {
+            "id": 12345,
+            "email": "mock@example.com",
+            "full_name": "Mock User",
+            "is_active": True
+        }
+    )
+
+
 
 
 @pytest.fixture
@@ -28,7 +45,7 @@ def mock_storage(monkeypatch):
     filenames = set()
     hashes = set()
 
-    def process_pdf(filename, content, file_hash):
+    def process_pdf(filename, content, file_hash, user_id):
         filenames.add(filename)
         hashes.add(file_hash)
 
@@ -44,13 +61,13 @@ def mock_storage(monkeypatch):
     monkeypatch.setattr(
         documents,
         "document_exists",
-        lambda filename: filename in filenames
+        lambda filename, user_id: filename in filenames
     )
 
     monkeypatch.setattr(
         documents,
         "document_hash_exists",
-        lambda file_hash: file_hash in hashes
+        lambda file_hash, user_id: file_hash in hashes
     )
 
     monkeypatch.setattr(
@@ -252,13 +269,13 @@ def test_corrupted_pdf(monkeypatch):
     monkeypatch.setattr(
         documents,
         "document_exists",
-        lambda filename: False
+        lambda filename, user_id: False
     )
 
     monkeypatch.setattr(
         documents,
         "document_hash_exists",
-        lambda file_hash: False
+        lambda file_hash, user_id: False
     )
 
     response = client.post(
@@ -285,13 +302,13 @@ def test_pdf_without_readable_text(valid_pdf, monkeypatch):
     monkeypatch.setattr(
         documents,
         "document_exists",
-        lambda filename: False
+        lambda filename, user_id: False
     )
 
     monkeypatch.setattr(
         documents,
         "document_hash_exists",
-        lambda file_hash: False
+        lambda file_hash, user_id: False
     )
 
     response = client.post(

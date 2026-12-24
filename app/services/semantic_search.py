@@ -3,7 +3,13 @@ from app.core.database import get_database_connection
 from app.services.embeddings import generate_embeddings
 
 
-def search_similar_chunks(query, limit=5, min_similarity=0.45):
+def search_similar_chunks(
+    query,
+    limit=5,
+    *,
+    user_id,
+    min_similarity=0.45
+):
     query_embedding = generate_embeddings([query])[0]
 
     with get_database_connection() as connection:
@@ -16,13 +22,15 @@ def search_similar_chunks(query, limit=5, min_similarity=0.45):
                     chunk_text,
                     1 - (embedding <=> %s::vector) AS similarity
                 FROM document_chunks
-                WHERE embedding IS NOT NULL
+                WHERE user_id = %s
+                AND embedding IS NOT NULL
                 AND 1 - (embedding <=> %s::vector) >= %s
                 ORDER BY embedding <=> %s::vector
                 LIMIT %s
                 """,
                 (
                     str(query_embedding),
+                    user_id,
                     str(query_embedding),
                     min_similarity,
                     str(query_embedding),

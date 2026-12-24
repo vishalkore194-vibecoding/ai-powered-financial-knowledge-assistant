@@ -6,11 +6,28 @@ import pytest
 from fastapi.testclient import TestClient
 
 from main import app
+from app.core.security import get_current_user
 from app.routes import search
 from app.services import llm, semantic_search
 
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def authenticated_user(monkeypatch):
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user,
+        lambda: {
+            "id": 12345,
+            "email": "mock@example.com",
+            "full_name": "Mock User",
+            "is_active": True
+        }
+    )
+
+
 
 
 @pytest.fixture
@@ -50,7 +67,7 @@ def test_search_success(monkeypatch, sample_results):
     assert data["results"] == sample_results
     assert data["answer"] == mock_answer.return_value
 
-    mock_search.assert_called_once_with("Financial planning", 5)
+    mock_search.assert_called_once_with("Financial planning", 5, user_id=12345)
     mock_answer.assert_called_once_with("Financial planning", sample_results)
 
 
@@ -58,7 +75,7 @@ def test_search_no_results(monkeypatch):
     monkeypatch.setattr(
         search,
         "search_similar_chunks",
-        lambda query, limit: []
+        lambda query, limit, *, user_id: []
     )
 
     response = client.post(
@@ -110,7 +127,8 @@ def test_search_default_limit(monkeypatch):
 
     mock_search.assert_called_once_with(
         "Financial planning",
-        5
+        5,
+        user_id=12345
     )
 
 
@@ -137,7 +155,7 @@ def test_search_llm_failure(monkeypatch, sample_results):
     monkeypatch.setattr(
         search,
         "search_similar_chunks",
-        lambda query, limit: sample_results
+        lambda query, limit, *, user_id: sample_results
     )
 
     monkeypatch.setattr(
@@ -192,7 +210,8 @@ def test_semantic_search(monkeypatch):
 
     results = semantic_search.search_similar_chunks(
         "Financial planning",
-        limit=5
+        limit=5,
+        user_id=12345
     )
 
     assert len(results) == 1
@@ -206,8 +225,9 @@ def test_semantic_search(monkeypatch):
 
     parameters = cursor.execute.call_args.args[1]
 
-    assert parameters[2] == 0.45
-    assert parameters[4] == 5
+    assert parameters[1] == 12345
+    assert parameters[3] == 0.45
+    assert parameters[5] == 5
 
 
 # ==========================================

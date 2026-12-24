@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>FinSight AI | Financial Knowledge Assistant</title>
 
     <style>
@@ -19,37 +20,233 @@
             --red: #ff929e;
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
 
         body {
             margin: 0;
             min-height: 100vh;
             font-family: "Segoe UI", Arial, sans-serif;
-            background: radial-gradient(ellipse at top, #152440, var(--bg) 55%);
+            background: radial-gradient(
+                ellipse at top,
+                #152440,
+                var(--bg) 60%
+            );
             color: var(--text);
         }
 
-        button, input { font: inherit; }
+        button, input {
+            font: inherit;
+        }
 
-        button { cursor: pointer; }
+        button {
+            cursor: pointer;
+            transition: opacity .2s, background .2s;
+        }
+
+        button:hover {
+            filter: brightness(1.1);
+        }
 
         button:disabled {
-            opacity: .55;
+            opacity: .5;
             cursor: wait;
         }
 
+        input {
+            color: var(--text);
+        }
+
+        h1, h2, h3, p {
+            margin-top: 0;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .logo {
+            width: 58px;
+            height: 58px;
+            display: grid;
+            place-items: center;
+            border-radius: 16px;
+            background: linear-gradient(
+                135deg,
+                #3989ff,
+                #805cff
+            );
+            color: white;
+            font-size: 30px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .primary {
+            width: 100%;
+            padding: 15px;
+            border: 0;
+            border-radius: 11px;
+            color: white;
+            font-weight: 700;
+            background: linear-gradient(
+                110deg,
+                #347ff5,
+                #685bfa
+            );
+        }
+
+        .secondary {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--light);
+            color: var(--blue);
+            font-size: 13px;
+        }
+
+        /* ==============================
+           AUTHENTICATION
+        ============================== */
+
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 18px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 460px;
+            padding: 38px;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: rgba(17, 26, 43, .97);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, .3);
+        }
+
+        .auth-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 32px;
+        }
+
+        .auth-brand h1 {
+            font-size: 26px;
+            margin: 0 0 5px;
+        }
+
+        .auth-brand p {
+            font-size: 13px;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .auth-card h2 {
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+
+        .auth-description {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 14px;
+            background: #0c1526;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+        }
+
+        .field input:focus {
+            border-color: var(--blue);
+        }
+
+        .field input::placeholder {
+            color: #6e809d;
+        }
+
+        .password-hint {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.6;
+            margin: 8px 0 0;
+        }
+
+        .auth-switch {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            margin: 24px 0 0;
+        }
+
+        .link-button {
+            border: 0;
+            background: transparent;
+            color: var(--blue);
+            padding: 4px;
+            font-weight: 700;
+        }
+
+        .auth-status {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--red);
+            overflow-wrap: anywhere;
+            margin: 16px 0 0;
+        }
+
+        .auth-footer {
+            margin-top: 26px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+            text-align: center;
+        }
+
+        /* ==============================
+           MAIN DASHBOARD
+        ============================== */
+
         .app {
-            max-width: 1350px;
+            max-width: 1450px;
             margin: auto;
             padding: 28px 22px;
         }
 
         header {
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
+            gap: 18px;
             margin-bottom: 30px;
-            gap: 15px;
+            flex-wrap: wrap;
         }
 
         .brand {
@@ -58,90 +255,138 @@
             gap: 13px;
         }
 
-        .logo {
-            width: 60px;
-            height: 60px;
-            display: grid;
-            place-items: center;
-            border-radius: 16px;
-            background: linear-gradient(135deg, #3989ff, #805cff);
-            font-size: 28px;
-            font-weight: bold;
+        .brand h1 {
+            font-size: 25px;
+            margin: 0;
         }
-
-        h1 { font-size: 25px; margin: 0; }
 
         .subtitle {
             color: var(--muted);
+            font-size: 13px;
             margin: 5px 0 0;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
         }
 
         .online {
             color: var(--green);
-            border: 1px solid #286b57;
             background: #102b28;
-            padding: 10px 15px;
+            border: 1px solid #286b57;
             border-radius: 30px;
+            padding: 9px 13px;
+            font-size: 12px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 10px 15px;
+            border-radius: 12px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #284d85;
+            color: #dceaff;
+            font-weight: 700;
+        }
+
+        .profile-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .profile-email {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+            overflow-wrap: anywhere;
+        }
+
+        .logout-button {
+            background: #39202c;
+            color: var(--red);
+            border: 1px solid #6c3547;
+            border-radius: 9px;
+            padding: 10px 15px;
             font-size: 13px;
         }
 
         .dashboard {
             display: grid;
-            grid-template-columns: 350px 1fr;
+            grid-template-columns: 350px minmax(0, 1fr);
             gap: 24px;
             align-items: stretch;
         }
 
-        .sidebar, .chat-panel {
-            background: rgba(17, 26, 43, .96);
+        .sidebar,
+        .chat-panel {
+            background: rgba(17, 26, 43, .97);
             border: 1px solid var(--border);
             border-radius: 20px;
         }
 
-        .sidebar { padding: 25px; }
+        .sidebar {
+            padding: 25px;
+        }
 
         .section-label {
-            font-size: 12px;
-            letter-spacing: 1.5px;
             color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 1.6px;
             font-weight: 700;
             margin-bottom: 20px;
         }
 
         .upload-icon {
-            width: 62px;
-            height: 62px;
+            width: 60px;
+            height: 60px;
             display: grid;
             place-items: center;
             background: #1d3457;
             border-radius: 15px;
-            font-size: 27px;
+            font-size: 28px;
             margin-bottom: 20px;
         }
 
-        h2 { font-size: 20px; margin: 0 0 12px; }
+        .sidebar h2 {
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
 
         .description {
-            font-size: 15px;
+            font-size: 14px;
             color: var(--muted);
             line-height: 1.7;
         }
 
         .file-input {
             width: 100%;
-            margin: 22px 0 16px;
+            margin: 20px 0;
             color: var(--muted);
-            font-size: 13px;
+            font-size: 12px;
         }
 
-        .primary {
-            width: 100%;
-            padding: 17px;
-            border-radius: 12px;
-            color: white;
-            font-weight: 700;
-            background: linear-gradient(110deg, #347ff5, #685bfa);
-            border: 0;
+        .file-input::file-selector-button {
+            padding: 9px 12px;
+            background: var(--light);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-right: 8px;
+            cursor: pointer;
         }
 
         .upload-status {
@@ -150,6 +395,7 @@
             color: var(--green);
             white-space: pre-wrap;
             overflow-wrap: anywhere;
+            margin-top: 15px;
         }
 
         .documents-section {
@@ -166,15 +412,9 @@
             margin-bottom: 15px;
         }
 
-        .documents-heading h2 { font-size: 17px; margin: 0; }
-
-        .refresh-button {
-            padding: 9px 12px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            background: var(--light);
-            color: var(--blue);
-            font-size: 12px;
+        .documents-heading h2 {
+            font-size: 16px;
+            margin: 0;
         }
 
         .document-count {
@@ -183,7 +423,7 @@
         }
 
         .document-card {
-            padding: 13px;
+            padding: 14px;
             margin-top: 12px;
             background: #0d1626;
             border: 1px solid var(--border);
@@ -201,7 +441,7 @@
         .document-meta {
             color: var(--muted);
             font-size: 12px;
-            margin-top: 7px;
+            margin-top: 8px;
             line-height: 1.5;
         }
 
@@ -224,17 +464,25 @@
         .info-box {
             margin-top: 24px;
             padding: 15px;
-            border: 1px solid var(--border);
             background: #0d1626;
+            border: 1px solid var(--border);
             border-radius: 12px;
+        }
+
+        .info-box strong {
+            font-size: 13px;
         }
 
         .info-box p {
             color: var(--muted);
-            font-size: 13px;
-            line-height: 1.6;
-            margin: 7px 0 0;
+            font-size: 12px;
+            line-height: 1.7;
+            margin: 8px 0 0;
         }
+
+        /* ==============================
+           CHAT INTERFACE
+        ============================== */
 
         .chat-panel {
             overflow: hidden;
@@ -247,23 +495,27 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 15px;
             padding: 22px 25px;
             border-bottom: 1px solid var(--border);
         }
 
-        .chat-header h2 { margin: 0; }
+        .chat-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
 
         .clear-button {
             background: transparent;
             color: var(--muted);
-            font-size: 13px;
             border: 0;
+            font-size: 12px;
         }
 
         #chat {
             flex: 1;
             min-height: 480px;
-            max-height: 700px;
+            max-height: 720px;
             overflow-y: auto;
             padding: 25px;
         }
@@ -281,7 +533,11 @@
 
         .user {
             margin-left: auto;
-            background: linear-gradient(120deg, #2458a6, #344e9b);
+            background: linear-gradient(
+                120deg,
+                #2458a6,
+                #344e9b
+            );
             border: 1px solid #5276c4;
         }
 
@@ -328,7 +584,9 @@
             margin-top: 9px;
         }
 
-        .source-card details { margin-top: 12px; }
+        .source-card details {
+            margin-top: 12px;
+        }
 
         .source-card summary {
             color: var(--blue);
@@ -366,9 +624,13 @@
             color: white;
         }
 
-        #question:focus { border-color: var(--blue); }
+        #question:focus {
+            border-color: var(--blue);
+        }
 
-        #question::placeholder { color: #8292aa; }
+        #question::placeholder {
+            color: #8292aa;
+        }
 
         .send-button {
             padding: 0 25px;
@@ -385,49 +647,336 @@
             margin: 10px 0 0;
         }
 
-        @media(max-width: 850px) {
-            .dashboard { grid-template-columns: 1fr; }
-            .chat-panel { min-height: 650px; }
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .chat-panel {
+                min-height: 650px;
+            }
         }
 
-        @media(max-width: 500px) {
-            .app { padding: 15px 10px; }
-            .online { display: none; }
-            .controls { flex-direction: column; }
-            .send-button { padding: 14px; }
-            .sidebar { padding: 18px; }
+        @media (max-width: 500px) {
+            .app {
+                padding: 15px 10px;
+            }
+
+            .auth-card {
+                padding: 25px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .send-button {
+                padding: 14px;
+            }
+
+            .sidebar {
+                padding: 18px;
+            }
+
+            .online {
+                display: none;
+            }
+
+            #chat {
+                padding: 15px;
+            }
+
+            .message {
+                max-width: 100%;
+            }
         }
     </style>
 </head>
 
 <body>
-<main class="app">
 
-    <header>
-        <div class="brand">
+<!-- ==============================
+     AUTHENTICATION PAGE
+============================== -->
+
+<section id="auth-page" class="auth-page">
+
+    <div class="auth-card">
+
+        <div class="auth-brand">
             <div class="logo">F</div>
+
             <div>
                 <h1>FinSight AI</h1>
-                <p class="subtitle">Financial Knowledge Assistant</p>
+                <p>Financial Knowledge Assistant</p>
             </div>
         </div>
-        <div class="online">● Local AI Ready</div>
+
+        <!-- LOGIN FORM -->
+
+        <div id="login-section">
+
+            <h2>Welcome back</h2>
+
+            <p class="auth-description">
+                Sign in to access your private financial
+                documents and AI workspace.
+            </p>
+
+            <form id="login-form">
+
+                <div class="field">
+                    <label for="login-email">
+                        Email address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="login-email"
+                        placeholder="Enter your email"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="login-password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="login-password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        maxlength="128"
+                        required
+                    >
+                </div>
+
+                <button
+                    class="primary"
+                    id="login-button"
+                    type="submit"
+                >
+                    Sign in
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Don't have an account?
+
+                <button
+                    class="link-button"
+                    id="show-register"
+                    type="button"
+                >
+                    Create account
+                </button>
+            </p>
+
+        </div>
+
+        <!-- REGISTRATION FORM -->
+
+        <div id="register-section" hidden>
+
+            <h2>Create your account</h2>
+
+            <p class="auth-description">
+                Create your personal financial AI workspace.
+            </p>
+
+            <form id="register-form">
+
+                <div class="field">
+                    <label for="register-name">
+                        Full name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="register-name"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        minlength="2"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="register-email">
+                        Email address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="register-email"
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="register-password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="register-password"
+                        placeholder="Create a strong password"
+                        autocomplete="new-password"
+                        minlength="12"
+                        maxlength="128"
+                        required
+                    >
+
+                    <p class="password-hint">
+                        Use at least 12 characters.
+                    </p>
+                </div>
+
+                <div class="field">
+                    <label for="confirm-password">
+                        Confirm password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirm-password"
+                        placeholder="Confirm your password"
+                        autocomplete="new-password"
+                        minlength="12"
+                        maxlength="128"
+                        required
+                    >
+                </div>
+
+                <button
+                    class="primary"
+                    id="register-button"
+                    type="submit"
+                >
+                    Create account
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+
+                <button
+                    class="link-button"
+                    id="show-login"
+                    type="button"
+                >
+                    Sign in
+                </button>
+            </p>
+
+        </div>
+
+        <p
+            id="auth-status"
+            class="auth-status"
+            role="status"
+        ></p>
+
+        <div class="auth-footer">
+            JWT Authentication &bull; Argon2 Password Hashing
+            <br>
+            Private document workspace
+            <br>
+            Powered by FinSight AI
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ==============================
+     APPLICATION DASHBOARD
+============================== -->
+
+<main id="app" class="app" hidden>
+
+    <header>
+
+        <div class="brand">
+            <div class="logo">F</div>
+
+            <div>
+                <h1>FinSight AI</h1>
+
+                <p class="subtitle">
+                    Financial Knowledge Assistant
+                </p>
+            </div>
+        </div>
+
+        <div class="header-right">
+
+            <div class="online">
+                Authenticated session
+            </div>
+
+            <div class="profile">
+
+                <div id="avatar" class="avatar">U</div>
+
+                <div>
+                    <div
+                        id="profile-name"
+                        class="profile-name"
+                    ></div>
+
+                    <div
+                        id="profile-email"
+                        class="profile-email"
+                    ></div>
+                </div>
+
+            </div>
+
+            <button
+                id="logout-button"
+                class="logout-button"
+                type="button"
+            >
+                Logout
+            </button>
+
+        </div>
+
     </header>
 
     <div class="dashboard">
 
-        <aside class="sidebar">
-            <div class="section-label">DOCUMENT CENTER</div>
+        <!-- DOCUMENT CENTER -->
 
-            <div class="upload-icon">📄</div>
+        <aside class="sidebar">
+
+            <div class="section-label">
+                PRIVATE DOCUMENT CENTER
+            </div>
+
+            <div class="upload-icon">&#128196;</div>
+
             <h2>Upload documents</h2>
 
             <p class="description">
-                Upload financial PDFs and ask questions about their contents.
-                Your documents are processed and stored for semantic search.
+                Upload financial PDFs and ask questions
+                about their contents. Your documents are
+                indexed for semantic search.
             </p>
 
             <form id="upload-form">
+
                 <input
                     class="file-input"
                     type="file"
@@ -437,503 +986,1350 @@
                     required
                 >
 
-                <button class="primary" id="upload-button" type="submit">
-                    ↑ Upload PDFs
+                <button
+                    class="primary"
+                    id="upload-button"
+                    type="submit"
+                >
+                    Upload PDFs
                 </button>
+
             </form>
 
-            <p id="upload-status" class="upload-status" role="status"></p>
+            <p
+                id="upload-status"
+                class="upload-status"
+                role="status"
+            ></p>
 
             <section class="documents-section">
+
                 <div class="documents-heading">
-                    <h2>Uploaded documents</h2>
-                    <button class="refresh-button" id="refresh-documents"
-                            type="button">↻ Refresh</button>
+
+                    <h2>My documents</h2>
+
+                    <button
+                        class="secondary"
+                        id="refresh-documents"
+                        type="button"
+                    >
+                        Refresh
+                    </button>
+
                 </div>
 
-                <p id="document-count" class="document-count">
+                <p
+                    id="document-count"
+                    class="document-count"
+                >
                     Loading documents...
                 </p>
 
-                <div id="document-list" aria-live="polite">
-                    <p class="empty-documents">Loading your document library...</p>
-                </div>
+                <div
+                    id="document-list"
+                    aria-live="polite"
+                ></div>
+
             </section>
 
             <div class="info-box">
                 <strong>Supported format</strong>
-                <p>PDF documents only · Maximum file size 10 MB</p>
+
+                <p>
+                    PDF documents only.
+                    Maximum file size: 10 MB per file.
+                </p>
             </div>
 
             <div class="info-box">
-                <strong>Privacy</strong>
-                <p>AI inference runs locally through Ollama.</p>
+                <strong>Private workspace</strong>
+
+                <p>
+                    Document access is restricted
+                    to your authenticated account.
+                </p>
             </div>
+
+            <div class="info-box">
+                <strong>Local AI engine</strong>
+
+                <p>
+                    Powered by Ollama, Sentence Transformers,
+                    PostgreSQL and PgVector.
+                </p>
+            </div>
+
         </aside>
+
+
+        <!-- AI CHAT -->
 
         <section class="chat-panel">
 
             <div class="chat-header">
+
                 <h2>AI Conversation</h2>
-                <button class="clear-button" id="clear-chat" type="button">
+
+                <button
+                    id="clear-chat"
+                    class="clear-button"
+                    type="button"
+                >
                     Clear conversation
                 </button>
+
             </div>
 
-            <section id="chat" aria-live="polite">
-                <div class="message assistant">
-                    <div class="answer-label">FinSight AI</div>
-                    Hello! Upload a financial PDF and ask me questions about its contents.
-                </div>
-            </section>
+            <section
+                id="chat"
+                aria-live="polite"
+            ></section>
 
             <div class="composer">
+
                 <form id="chat-form" class="controls">
+
                     <input
                         id="question"
                         type="text"
                         placeholder="Ask a question about your documents..."
                         minlength="3"
+                        maxlength="2000"
                         required
                     >
-                    <button class="send-button" id="send-button" type="submit">
-                        Send ↑
+
+                    <button
+                        class="send-button"
+                        id="send-button"
+                        type="submit"
+                    >
+                        Send
                     </button>
+
                 </form>
+
                 <p id="status" role="status"></p>
+
             </div>
 
         </section>
+
     </div>
+
 </main>
 
+
 <script>
-    const chat = document.getElementById("chat");
-    const form = document.getElementById("chat-form");
-    const input = document.getElementById("question");
-    const status = document.getElementById("status");
-    const sendButton = document.getElementById("send-button");
-    const clearButton = document.getElementById("clear-chat");
+    "use strict";
 
-    const uploadForm = document.getElementById("upload-form");
-    const pdfFile = document.getElementById("pdf-file");
-    const uploadButton = document.getElementById("upload-button");
-    const uploadStatus = document.getElementById("upload-status");
+    // ==========================================
+    // APPLICATION STATE
+    // ==========================================
 
-    const documentList = document.getElementById("document-list");
-    const documentCount = document.getElementById("document-count");
-    const refreshDocumentsButton =
-        document.getElementById("refresh-documents");
+    let accessToken = null;
+    let currentUser = null;
+    let sessionVersion = 0;
+    let sessionTimer = null;
+    let sessionController = null;
 
-    const HISTORY_KEY = "financial_ai_chat_history";
+    const $ = id => document.getElementById(id);
 
+    const authPage = $("auth-page");
+    const app = $("app");
 
-    // CHAT HISTORY
+    const loginSection = $("login-section");
+    const registerSection = $("register-section");
 
-    function saveHistory() {
-        sessionStorage.setItem(HISTORY_KEY, chat.innerHTML);
+    const loginForm = $("login-form");
+    const registerForm = $("register-form");
+
+    const loginButton = $("login-button");
+    const registerButton = $("register-button");
+
+    const authStatus = $("auth-status");
+
+    const chat = $("chat");
+    const chatForm = $("chat-form");
+    const question = $("question");
+    const sendButton = $("send-button");
+    const status = $("status");
+
+    const uploadForm = $("upload-form");
+    const pdfFile = $("pdf-file");
+    const uploadButton = $("upload-button");
+    const uploadStatus = $("upload-status");
+
+    const documentList = $("document-list");
+    const documentCount = $("document-count");
+
+    // Remove history from the old unauthenticated UI.
+    try {
+        sessionStorage.removeItem(
+            "financial_ai_chat_history"
+        );
+    } catch {
+        // Browser storage may be unavailable.
     }
 
+
+    // ==========================================
+    // ERROR HANDLING
+    // ==========================================
+
+    function getErrorMessage(data, fallback) {
+
+        if (typeof data?.detail === "string") {
+            return data.detail;
+        }
+
+        if (Array.isArray(data?.detail)) {
+            return data.detail
+                .map(item => item.msg || "Invalid input")
+                .join(". ");
+        }
+
+        return fallback;
+    }
+
+
+    async function readResponse(response) {
+
+        try {
+            return await response.json();
+        } catch {
+            return {};
+        }
+    }
+
+
+    function setAuthStatus(message, success = false) {
+
+        authStatus.textContent = message;
+
+        authStatus.style.color = success
+            ? "var(--green)"
+            : "var(--red)";
+    }
+
+
+    function isCurrentSession(version) {
+
+        return Boolean(accessToken) &&
+            version === sessionVersion;
+    }
+
+
+    // ==========================================
+    // AUTHENTICATED API REQUESTS
+    // ==========================================
+
+    async function apiFetch(url, options = {}) {
+
+        if (!accessToken) {
+            throw new Error("Please sign in first.");
+        }
+
+        const version = sessionVersion;
+
+        const headers = new Headers(
+            options.headers || {}
+        );
+
+        headers.set(
+            "Authorization",
+            `Bearer ${accessToken}`
+        );
+
+        const response = await fetch(url, {
+            ...options,
+            headers,
+            signal: sessionController?.signal,
+            cache: "no-store"
+        });
+
+        if (!isCurrentSession(version)) {
+            throw new Error("Session changed.");
+        }
+
+        if (response.status === 401) {
+
+            logout(
+                "Your session has expired. Please sign in again."
+            );
+
+            throw new Error("Session expired.");
+        }
+
+        return response;
+    }
+
+
+    // ==========================================
+    // SWITCH AUTHENTICATION SCREENS
+    // ==========================================
+
+    function showLogin() {
+
+        loginSection.hidden = false;
+        registerSection.hidden = true;
+
+        registerForm.reset();
+        setAuthStatus("");
+    }
+
+
+    function showRegister() {
+
+        loginSection.hidden = true;
+        registerSection.hidden = false;
+
+        loginForm.reset();
+        setAuthStatus("");
+    }
+
+
+    $("show-register").addEventListener(
+        "click",
+        showRegister
+    );
+
+    $("show-login").addEventListener(
+        "click",
+        showLogin
+    );
+
+
+    // ==========================================
+    // REGISTRATION
+    // ==========================================
+
+    registerForm.addEventListener(
+        "submit",
+        async event => {
+
+            event.preventDefault();
+
+            if (registerButton.disabled) return;
+
+            const fullName =
+                $("register-name").value.trim();
+
+            const email =
+                $("register-email").value.trim();
+
+            const password =
+                $("register-password").value;
+
+            const confirmPassword =
+                $("confirm-password").value;
+
+            if (password.length < 12) {
+
+                setAuthStatus(
+                    "Password must contain at least 12 characters."
+                );
+
+                return;
+            }
+
+            if (password !== confirmPassword) {
+
+                setAuthStatus(
+                    "Passwords do not match."
+                );
+
+                return;
+            }
+
+            registerButton.disabled = true;
+            registerButton.textContent =
+                "Creating account...";
+
+            setAuthStatus("");
+
+            try {
+
+                const response = await fetch(
+                    "/auth/register",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            full_name: fullName,
+                            email: email,
+                            password: password
+                        })
+                    }
+                );
+
+                const data = await readResponse(response);
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        getErrorMessage(
+                            data,
+                            "Registration failed."
+                        )
+                    );
+                }
+
+                showLogin();
+
+                $("login-email").value = email;
+
+                setAuthStatus(
+                    "Account created successfully. Please sign in.",
+                    true
+                );
+
+                $("login-password").focus();
+
+            } catch (error) {
+
+                setAuthStatus(error.message);
+
+            } finally {
+
+                $("register-password").value = "";
+                $("confirm-password").value = "";
+
+                registerButton.disabled = false;
+                registerButton.textContent =
+                    "Create account";
+            }
+        }
+    );
+
+
+    // ==========================================
+    // LOGIN
+    // ==========================================
+
+    loginForm.addEventListener(
+        "submit",
+        async event => {
+
+            event.preventDefault();
+
+            if (loginButton.disabled) return;
+
+            const email =
+                $("login-email").value.trim();
+
+            const password =
+                $("login-password").value;
+
+            loginButton.disabled = true;
+            loginButton.textContent = "Signing in...";
+
+            setAuthStatus("");
+
+            try {
+
+                const formData = new URLSearchParams();
+
+                formData.set("username", email);
+                formData.set("password", password);
+
+                const response = await fetch(
+                    "/auth/login",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/x-www-form-urlencoded"
+                        },
+
+                        body: formData,
+                        cache: "no-store"
+                    }
+                );
+
+                const data = await readResponse(response);
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        getErrorMessage(
+                            data,
+                            "Login failed."
+                        )
+                    );
+                }
+
+                if (!data.access_token) {
+
+                    throw new Error(
+                        "Server did not return an access token."
+                    );
+                }
+
+                sessionVersion += 1;
+
+                accessToken = data.access_token;
+
+                sessionController =
+                    new AbortController();
+
+                const version = sessionVersion;
+
+                const profileResponse = await apiFetch(
+                    "/auth/me"
+                );
+
+                const profile = await readResponse(
+                    profileResponse
+                );
+
+                if (!profileResponse.ok) {
+
+                    throw new Error(
+                        getErrorMessage(
+                            profile,
+                            "Unable to load your profile."
+                        )
+                    );
+                }
+
+                if (!isCurrentSession(version)) {
+                    return;
+                }
+
+                currentUser = profile;
+
+                loginForm.reset();
+
+                showDashboard();
+
+                scheduleSessionExpiry();
+
+                await loadDocuments();
+
+            } catch (error) {
+
+                logout(error.message);
+
+            } finally {
+
+                $("login-password").value = "";
+
+                loginButton.disabled = false;
+                loginButton.textContent = "Sign in";
+            }
+        }
+    );
+
+
+    // ==========================================
+    // SESSION EXPIRATION
+    // ==========================================
+
+    function scheduleSessionExpiry() {
+
+        clearTimeout(sessionTimer);
+
+        try {
+
+            const payloadPart =
+                accessToken.split(".")[1];
+
+            const normalized = payloadPart
+                .replace(/-/g, "+")
+                .replace(/_/g, "/");
+
+            const padded = normalized.padEnd(
+                Math.ceil(normalized.length / 4) * 4,
+                "="
+            );
+
+            const payload = JSON.parse(
+                atob(padded)
+            );
+
+            if (!Number.isFinite(payload.exp)) {
+                return;
+            }
+
+            const remaining =
+                payload.exp * 1000 - Date.now();
+
+            if (remaining <= 0) {
+
+                logout("Your session has expired.");
+
+                return;
+            }
+
+            sessionTimer = setTimeout(() => {
+
+                logout(
+                    "Your session has expired. Please sign in again."
+                );
+
+            }, Math.min(remaining, 2147483647));
+
+        } catch {
+
+            // The backend remains responsible for
+            // validating JWT signatures and expiration.
+        }
+    }
+
+
+    // ==========================================
+    // SHOW DASHBOARD
+    // ==========================================
+
+    function showDashboard() {
+
+        if (!currentUser || !accessToken) return;
+
+        $("profile-name").textContent =
+            currentUser.full_name || "User";
+
+        $("profile-email").textContent =
+            currentUser.email || "";
+
+        const initials = (
+            currentUser.full_name || "User"
+        )
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(word => word.charAt(0).toUpperCase())
+            .join("");
+
+        $("avatar").textContent = initials;
+
+        authPage.hidden = true;
+        app.hidden = false;
+
+        chat.replaceChildren();
+
+        addMessage(
+            `Hello, ${currentUser.full_name}! ` +
+            "Welcome to your private FinSight AI workspace. " +
+            "Upload a financial PDF or ask a question " +
+            "about your existing documents.",
+            "assistant"
+        );
+
+        status.textContent = "";
+        uploadStatus.textContent = "";
+    }
+
+
+    // ==========================================
+    // LOGOUT
+    // ==========================================
+
+    function logout(message = "") {
+
+        sessionVersion += 1;
+
+        if (sessionController) {
+            sessionController.abort();
+        }
+
+        sessionController = null;
+
+        clearTimeout(sessionTimer);
+        sessionTimer = null;
+
+        accessToken = null;
+        currentUser = null;
+
+        chat.replaceChildren();
+        documentList.replaceChildren();
+
+        documentCount.textContent = "";
+
+        $("profile-name").textContent = "";
+        $("profile-email").textContent = "";
+        $("avatar").textContent = "U";
+
+        question.value = "";
+        pdfFile.value = "";
+
+        status.textContent = "";
+        uploadStatus.textContent = "";
+
+        sendButton.disabled = false;
+        question.disabled = false;
+        uploadButton.disabled = false;
+
+        $("refresh-documents").disabled = false;
+
+        loginForm.reset();
+        registerForm.reset();
+
+        app.hidden = true;
+        authPage.hidden = false;
+
+        showLogin();
+
+        setAuthStatus(message);
+    }
+
+
+    $("logout-button").addEventListener(
+        "click",
+        () => logout("You have been signed out.")
+    );
+
+
+    // ==========================================
+    // CHAT MESSAGES
+    // ==========================================
+
     function scrollChat() {
+
         chat.scrollTop = chat.scrollHeight;
     }
 
+
     function addMessage(text, sender) {
+
         const message = document.createElement("div");
+
         message.className = `message ${sender}`;
+
         message.textContent = text;
+
         chat.appendChild(message);
+
         scrollChat();
-        saveHistory();
+
         return message;
     }
 
 
+    $("clear-chat").addEventListener(
+        "click",
+        () => {
+
+            if (sendButton.disabled) {
+                status.textContent =
+                    "Please wait for the current search.";
+                return;
+            }
+
+            chat.replaceChildren();
+
+            addMessage(
+                "Conversation cleared. Ask me a question " +
+                "about your financial documents.",
+                "assistant"
+            );
+
+            status.textContent =
+                "Conversation cleared.";
+        }
+    );
+
+
+    // ==========================================
     // DOCUMENT LIST
+    // ==========================================
 
     function renderDocuments(data) {
-        const documents = data.documents || [];
+
+        const documents = Array.isArray(data.documents)
+            ? data.documents
+            : [];
 
         documentList.replaceChildren();
 
         documentCount.textContent =
-            `${data.total_documents ?? documents.length} document(s) indexed`;
+            `${data.total_documents ?? documents.length} ` +
+            "document(s) indexed";
 
         if (documents.length === 0) {
+
             const empty = document.createElement("p");
+
             empty.className = "empty-documents";
-            empty.textContent = "No documents uploaded yet.";
+
+            empty.textContent =
+                "No documents uploaded yet.";
+
             documentList.appendChild(empty);
+
             return;
         }
 
-        documents.forEach((item) => {
+        documents.forEach(item => {
+
             const card = document.createElement("div");
+
             card.className = "document-card";
 
             const name = document.createElement("div");
+
             name.className = "document-name";
-            name.textContent = item.filename || "Unnamed document";
+
+            name.textContent =
+                item.filename || "Unnamed document";
 
             const meta = document.createElement("div");
+
             meta.className = "document-meta";
 
-            const chunks = Number(item.total_chunks) || 0;
-            const pages = Number(item.pages_indexed) || 0;
-
             meta.textContent =
-                `${chunks} chunk(s) · ${pages} page(s) indexed`;
+                `${Number(item.total_chunks) || 0} chunk(s) | ` +
+                `${Number(item.pages_indexed) || 0} page(s)`;
 
-            const deleteButton = document.createElement("button");
+            const deleteButton =
+                document.createElement("button");
+
             deleteButton.type = "button";
+
             deleteButton.className = "delete-button";
+
             deleteButton.textContent = "Delete document";
 
-            deleteButton.addEventListener("click", async () => {
-                const confirmed = window.confirm(
-                    `Are you sure you want to permanently delete "${item.filename}" and all its stored chunks?`
-                );
+            deleteButton.addEventListener(
+                "click",
+                () => deleteDocument(
+                    item.filename,
+                    deleteButton
+                )
+            );
 
-                if (!confirmed) return;
-
-                deleteButton.disabled = true;
-                deleteButton.textContent = "Deleting...";
-
-                try {
-                    const response = await fetch(
-                        `/documents/${encodeURIComponent(item.filename)}`,
-                        { method: "DELETE" }
-                    );
-
-                    const result = await response.json();
-
-                    if (!response.ok) {
-                        throw new Error(
-                            result.detail || "Document deletion failed."
-                        );
-                    }
-
-                    await loadDocuments();
-
-                    alert(
-                        `${item.filename} deleted successfully. ` +
-                        `${result.deleted_chunks} chunks removed.`
-                    );
-
-                } catch (error) {
-                    alert(error.message);
-                    deleteButton.disabled = false;
-                    deleteButton.textContent = "Delete document";
-                }
-            });
-
-            card.appendChild(name);
-            card.appendChild(meta);
-            card.appendChild(deleteButton);
+            card.append(name, meta, deleteButton);
 
             documentList.appendChild(card);
         });
     }
 
 
-    // LOAD DOCUMENTS
-
     async function loadDocuments() {
-        documentCount.textContent = "Loading documents...";
-        documentList.replaceChildren();
+
+        if (!accessToken) return;
+
+        const version = sessionVersion;
+
+        const refreshButton = $("refresh-documents");
+
+        refreshButton.disabled = true;
+
+        documentCount.textContent =
+            "Loading documents...";
 
         try {
-            const response = await fetch("/documents");
-            const data = await response.json();
+
+            const response = await apiFetch(
+                "/documents"
+            );
+
+            const data = await readResponse(response);
+
+            if (!isCurrentSession(version)) return;
 
             if (!response.ok) {
+
                 throw new Error(
-                    data.detail || "Could not load documents."
+                    getErrorMessage(
+                        data,
+                        "Unable to load documents."
+                    )
                 );
             }
 
             renderDocuments(data);
 
         } catch (error) {
-            documentCount.textContent = "Document list unavailable";
+
+            if (!isCurrentSession(version)) return;
+
+            documentCount.textContent =
+                "Document list unavailable";
+
+            documentList.replaceChildren();
 
             const message = document.createElement("p");
+
             message.className = "empty-documents";
+
             message.textContent = error.message;
 
             documentList.appendChild(message);
-        }
-    }
-
-    refreshDocumentsButton.addEventListener("click", loadDocuments);
-
-
-    // LOAD CHAT HISTORY
-
-    function loadHistory() {
-        const savedHistory = sessionStorage.getItem(HISTORY_KEY);
-
-        if (!savedHistory) return;
-
-        try {
-            chat.innerHTML = savedHistory;
-        } catch (error) {
-            sessionStorage.removeItem(HISTORY_KEY);
-        }
-    }
-
-    loadHistory();
-    loadDocuments();
-
-
-    // CLEAR CHAT
-
-    clearButton.addEventListener("click", () => {
-        chat.innerHTML = "";
-        sessionStorage.removeItem(HISTORY_KEY);
-
-        addMessage(
-            "Hello! Upload a financial PDF and ask me a question about its contents.",
-            "assistant"
-        );
-
-        status.textContent = "Conversation cleared.";
-    });
-
-
-    // AI SEARCH
-
-    form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-
-        const query = input.value.trim();
-
-        if (query.length < 3 || sendButton.disabled) return;
-
-        addMessage(query, "user");
-
-        input.value = "";
-        sendButton.disabled = true;
-        input.disabled = true;
-
-        status.textContent = "Searching your documents...";
-
-        const thinking = addMessage(
-            "Searching documents and generating answer...",
-            "assistant"
-        );
-
-        try {
-            const response = await fetch("/search", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    query: query,
-                    limit: 5
-                })
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    data.detail || "Search request failed."
-                );
-            }
-
-            thinking.remove();
-
-            if (!data.results || data.results.length === 0) {
-                addMessage(
-                    data.answer ||
-                    "I couldn't find relevant information in your uploaded documents.",
-                    "assistant"
-                );
-            } else {
-                addAnswerWithSources(data.answer, data.results);
-            }
-
-            status.textContent = "";
-
-        } catch (error) {
-            thinking.remove();
-            addMessage(
-                "Sorry, I couldn't complete your search. Please try again.",
-                "assistant"
-            );
-            status.textContent = error.message;
 
         } finally {
-            sendButton.disabled = false;
-            input.disabled = false;
-            input.focus();
+
+            if (isCurrentSession(version)) {
+
+                refreshButton.disabled = false;
+            }
         }
-    });
+    }
 
 
-    // DISPLAY ANSWER AND SOURCES
+    $("refresh-documents").addEventListener(
+        "click",
+        loadDocuments
+    );
+
+
+    // ==========================================
+    // DELETE DOCUMENT
+    // ==========================================
+
+    async function deleteDocument(filename, button) {
+
+        if (!accessToken || button.disabled) return;
+
+        const confirmed = window.confirm(
+            `Permanently delete "${filename}" ` +
+            "and all its stored chunks?"
+        );
+
+        if (!confirmed) return;
+
+        const version = sessionVersion;
+
+        button.disabled = true;
+        button.textContent = "Deleting...";
+
+        try {
+
+            const response = await apiFetch(
+                `/documents/${encodeURIComponent(filename)}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            const data = await readResponse(response);
+
+            if (!isCurrentSession(version)) return;
+
+            if (!response.ok) {
+
+                throw new Error(
+                    getErrorMessage(
+                        data,
+                        "Document deletion failed."
+                    )
+                );
+            }
+
+            uploadStatus.textContent =
+                `${filename} deleted successfully. ` +
+                `${data.deleted_chunks} chunks removed.`;
+
+            await loadDocuments();
+
+        } catch (error) {
+
+            if (!isCurrentSession(version)) return;
+
+            uploadStatus.textContent = error.message;
+
+        } finally {
+
+            if (isCurrentSession(version)) {
+
+                button.disabled = false;
+
+                button.textContent =
+                    "Delete document";
+            }
+        }
+    }
+
+
+    // ==========================================
+    // MULTIPLE PDF UPLOAD
+    // ==========================================
+
+    uploadForm.addEventListener(
+        "submit",
+        async event => {
+
+            event.preventDefault();
+
+            if (!accessToken || uploadButton.disabled) {
+                return;
+            }
+
+            const files = Array.from(pdfFile.files);
+
+            if (files.length === 0) {
+
+                uploadStatus.textContent =
+                    "Please select at least one PDF.";
+
+                return;
+            }
+
+            const invalidFile = files.find(
+                file => !file.name
+                    .toLowerCase()
+                    .endsWith(".pdf")
+            );
+
+            if (invalidFile) {
+
+                uploadStatus.textContent =
+                    `${invalidFile.name}: only PDFs are supported.`;
+
+                return;
+            }
+
+            const oversizedFile = files.find(
+                file => file.size > 10 * 1024 * 1024
+            );
+
+            if (oversizedFile) {
+
+                uploadStatus.textContent =
+                    `${oversizedFile.name}: exceeds 10 MB.`;
+
+                return;
+            }
+
+            const emptyFile = files.find(
+                file => file.size === 0
+            );
+
+            if (emptyFile) {
+
+                uploadStatus.textContent =
+                    `${emptyFile.name}: file is empty.`;
+
+                return;
+            }
+
+            const formData = new FormData();
+
+            files.forEach(file => {
+
+                formData.append("files", file);
+            });
+
+            const version = sessionVersion;
+
+            uploadButton.disabled = true;
+
+            uploadButton.textContent =
+                "Processing PDFs...";
+
+            uploadStatus.textContent =
+                `Uploading ${files.length} PDF(s)...`;
+
+            try {
+
+                const response = await apiFetch(
+                    "/documents/upload",
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+                const data = await readResponse(response);
+
+                if (!isCurrentSession(version)) return;
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        getErrorMessage(
+                            data,
+                            "Upload failed."
+                        )
+                    );
+                }
+
+                const messages = (
+                    data.results || []
+                ).map(item => {
+
+                    if (item.status === "success") {
+
+                        return (
+                            `SUCCESS: ${item.filename} - ` +
+                            `${item.saved_chunks} chunks saved.`
+                        );
+                    }
+
+                    return (
+                        `FAILED: ${item.filename} - ` +
+                        `${item.error || "Upload failed."}`
+                    );
+                });
+
+                uploadStatus.textContent =
+                    `${data.successful} uploaded successfully. ` +
+                    `${data.failed} failed.\n` +
+                    messages.join("\n");
+
+                pdfFile.value = "";
+
+                await loadDocuments();
+
+            } catch (error) {
+
+                if (!isCurrentSession(version)) return;
+
+                uploadStatus.textContent = error.message;
+
+            } finally {
+
+                if (isCurrentSession(version)) {
+
+                    uploadButton.disabled = false;
+
+                    uploadButton.textContent =
+                        "Upload PDFs";
+                }
+            }
+        }
+    );
+
+
+    // ==========================================
+    // DISPLAY AI ANSWER AND SOURCES
+    // ==========================================
 
     function addAnswerWithSources(answer, results) {
+
         const message = document.createElement("div");
+
         message.className = "message assistant";
 
         const label = document.createElement("div");
+
         label.className = "answer-label";
+
         label.textContent = "FinSight AI Answer";
 
         const answerText = document.createElement("div");
-        answerText.textContent = answer;
 
-        message.appendChild(label);
-        message.appendChild(answerText);
+        answerText.textContent =
+            answer || "No answer returned.";
 
-        if (results && results.length > 0) {
+        message.append(label, answerText);
+
+        if (Array.isArray(results) && results.length > 0) {
+
             const heading = document.createElement("div");
+
             heading.className = "sources-heading";
-            heading.textContent = `Document sources (${results.length})`;
+
+            heading.textContent =
+                `Document sources (${results.length})`;
 
             message.appendChild(heading);
 
             results.forEach((item, index) => {
+
                 const card = document.createElement("div");
+
                 card.className = "source-card";
 
                 const header = document.createElement("div");
+
                 header.className = "source-header";
 
                 const name = document.createElement("span");
+
                 name.textContent =
                     `${index + 1}. ${item.document_name}`;
 
                 const page = document.createElement("span");
-                page.textContent =
-                    item.page_number !== null &&
-                    item.page_number !== undefined
-                    ? `Page ${item.page_number}`
-                    : "Page unavailable";
 
-                header.appendChild(name);
-                header.appendChild(page);
+                page.textContent =
+                    item.page_number != null
+                        ? `Page ${item.page_number}`
+                        : "Page unavailable";
+
+                header.append(name, page);
 
                 const meta = document.createElement("div");
+
                 meta.className = "source-meta";
 
                 const similarity = Number(item.similarity);
 
-                meta.textContent = `Similarity: ${
-                    Number.isFinite(similarity)
-                    ? (similarity * 100).toFixed(2) + "%"
-                    : "Unavailable"
-                }`;
+                meta.textContent =
+                    "Similarity: " +
+                    (
+                        item.similarity != null &&
+                        Number.isFinite(similarity)
+                            ? (similarity * 100).toFixed(2) + "%"
+                            : "Unavailable"
+                    );
 
-                const details = document.createElement("details");
-                const summary = document.createElement("summary");
-                summary.textContent = "View extracted document text";
+                const details =
+                    document.createElement("details");
 
-                const sourceText = document.createElement("div");
+                const summary =
+                    document.createElement("summary");
+
+                summary.textContent =
+                    "View extracted document text";
+
+                const sourceText =
+                    document.createElement("div");
+
                 sourceText.className = "source-text";
-                sourceText.textContent = item.chunk_text;
 
-                details.appendChild(summary);
-                details.appendChild(sourceText);
+                sourceText.textContent =
+                    item.chunk_text || "";
 
-                card.appendChild(header);
-                card.appendChild(meta);
-                card.appendChild(details);
+                details.append(summary, sourceText);
+
+                card.append(header, meta, details);
 
                 message.appendChild(card);
             });
         }
 
         chat.appendChild(message);
+
         scrollChat();
-        saveHistory();
     }
 
 
-    // MULTIPLE PDF UPLOAD
+    // ==========================================
+    // AI SEMANTIC SEARCH
+    // ==========================================
 
-    uploadForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
+    chatForm.addEventListener(
+        "submit",
+        async event => {
 
-        const files = Array.from(pdfFile.files);
+            event.preventDefault();
 
-        if (files.length === 0) {
-            uploadStatus.textContent =
-                "Please select at least one PDF file.";
-            return;
-        }
-
-        const invalidFile = files.find(
-            file => !file.name.toLowerCase().endsWith(".pdf")
-        );
-
-        if (invalidFile) {
-            uploadStatus.textContent =
-                `${invalidFile.name}: only PDF files are supported.`;
-            return;
-        }
-
-        const oversizedFile = files.find(
-            file => file.size > 10 * 1024 * 1024
-        );
-
-        if (oversizedFile) {
-            uploadStatus.textContent =
-                `${oversizedFile.name}: file size must be under 10 MB.`;
-            return;
-        }
-
-        const formData = new FormData();
-
-        files.forEach(file => {
-            formData.append("files", file);
-        });
-
-        uploadButton.disabled = true;
-        uploadStatus.textContent =
-            `Uploading and processing ${files.length} PDF(s)...`;
-
-        try {
-            const response = await fetch("/documents/upload", {
-                method: "POST",
-                body: formData
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    data.detail || "Upload failed."
-                );
+            if (!accessToken || sendButton.disabled) {
+                return;
             }
 
-            const messages = (data.results || []).map(item => {
-                if (item.status === "success") {
-                    return `✓ ${item.filename}: ${item.saved_chunks} chunks saved.`;
+            const query = question.value.trim();
+
+            if (query.length < 3) {
+
+                status.textContent =
+                    "Enter at least 3 characters.";
+
+                return;
+            }
+
+            if (query.length > 2000) {
+
+                status.textContent =
+                    "Question cannot exceed 2,000 characters.";
+
+                return;
+            }
+
+            const version = sessionVersion;
+
+            addMessage(query, "user");
+
+            question.value = "";
+
+            question.disabled = true;
+            sendButton.disabled = true;
+
+            sendButton.textContent = "Thinking...";
+
+            status.textContent =
+                "Searching your private documents...";
+
+            const thinking = addMessage(
+                "Analyzing relevant documents and generating an answer...",
+                "assistant"
+            );
+
+            try {
+
+                const response = await apiFetch(
+                    "/search",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            query: query,
+                            limit: 5
+                        })
+                    }
+                );
+
+                const data = await readResponse(response);
+
+                if (!isCurrentSession(version)) return;
+
+                thinking.remove();
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        getErrorMessage(
+                            data,
+                            "Search request failed."
+                        )
+                    );
                 }
 
-                return `✗ ${item.filename}: ${item.error || "Upload failed."}`;
-            });
+                addAnswerWithSources(
+                    data.answer,
+                    data.results || []
+                );
 
-            uploadStatus.textContent =
-                `${data.successful} PDF(s) uploaded successfully. ` +
-                `${data.failed} failed.\n` +
-                messages.join("\n");
+                status.textContent =
+                    "Search completed.";
 
-            pdfFile.value = "";
+            } catch (error) {
 
-            await loadDocuments();
+                if (!isCurrentSession(version)) return;
 
-        } catch (error) {
-            uploadStatus.textContent = error.message;
+                thinking.remove();
 
-        } finally {
-            uploadButton.disabled = false;
+                addMessage(
+                    "Sorry, I couldn't complete your search. " +
+                    "Please try again.",
+                    "assistant"
+                );
+
+                status.textContent = error.message;
+
+            } finally {
+
+                if (isCurrentSession(version)) {
+
+                    sendButton.disabled = false;
+                    question.disabled = false;
+
+                    sendButton.textContent = "Send";
+
+                    question.focus();
+                }
+            }
         }
-    });
+    );
+
+
+    // ==========================================
+    // INITIAL APPLICATION STATE
+    // ==========================================
+
+    app.hidden = true;
+    authPage.hidden = false;
+
+    showLogin();
 
 </script>
 
